@@ -25,6 +25,7 @@
     globalStarsMax: document.getElementById('global-stars-max'),
     btnSound: document.getElementById('btn-sound'),
     soundIcon: document.getElementById('sound-icon'),
+    btnPronunciation: document.getElementById('btn-pronunciation'),
     btnDictionary: document.getElementById('btn-dictionary'),
     btnPassport: document.getElementById('btn-passport'),
     btnReport: document.getElementById('btn-report'),
@@ -42,6 +43,7 @@
     btnMobileEditProfile: document.getElementById('btn-mobile-edit-profile'),
 
     mobBtnMap: document.getElementById('mob-btn-map'),
+    mobBtnPron: document.getElementById('mob-btn-pron'),
     mobBtnDict: document.getElementById('mob-btn-dict'),
     mobBtnPassport: document.getElementById('mob-btn-passport'),
     mobBtnReport: document.getElementById('mob-btn-report'),
@@ -120,7 +122,32 @@
     qrCanvas: document.getElementById('qr-canvas'),
     qrPosterUrl: document.getElementById('qr-poster-url'),
     btnDownloadQr: document.getElementById('btn-download-qr'),
-    btnPrintQr: document.getElementById('btn-print-qr')
+    btnPrintQr: document.getElementById('btn-print-qr'),
+
+    pronDialog: document.getElementById('pronunciation-dialog'),
+    btnPronModeList: document.getElementById('btn-pron-mode-list'),
+    btnPronModeQuiz: document.getElementById('btn-pron-mode-quiz'),
+    pronScorePill: document.getElementById('pron-score-pill'),
+    pronMicNotice: document.getElementById('pron-mic-notice'),
+    pronListView: document.getElementById('pron-list-view'),
+    pronSearchInput: document.getElementById('pron-search-input'),
+    pronCount: document.getElementById('pron-count'),
+    pronAzBar: document.getElementById('pron-az-bar'),
+    pronStatusToast: document.getElementById('pron-status-toast'),
+    pronGrid: document.getElementById('pron-grid'),
+    pronMoreWrap: document.getElementById('pron-more-wrap'),
+    btnPronLoadMore: document.getElementById('btn-pron-load-more'),
+    pronQuizView: document.getElementById('pron-quiz-view'),
+    pronQuizStep: document.getElementById('pron-quiz-step'),
+    pronQuizHits: document.getElementById('pron-quiz-hits'),
+    pronQuizWord: document.getElementById('pron-quiz-word'),
+    pronQuizMeaning: document.getElementById('pron-quiz-meaning'),
+    btnPqNormal: document.getElementById('btn-pq-normal'),
+    btnPqSlow: document.getElementById('btn-pq-slow'),
+    btnPqSpeak: document.getElementById('btn-pq-speak'),
+    pronQuizFeedback: document.getElementById('pron-quiz-feedback'),
+    btnPqSkip: document.getElementById('btn-pq-skip'),
+    btnPqRestart: document.getElementById('btn-pq-restart')
   };
 
   // =========================================================================
@@ -264,13 +291,13 @@
   // =========================================================================
   // AUDIO (WEB SPEECH API + SOFT WEB AUDIO CHIMES)
   // =========================================================================
-  function speakEnglish(text) {
+  function speakEnglish(text, rate = 0.88) {
     if (!soundEnabled || !text || !('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'en-US';
-      utter.rate = 0.88;
+      utter.rate = rate;
       utter.pitch = 1.05;
       window.speechSynthesis.speak(utter);
     } catch (_) {
@@ -2220,6 +2247,234 @@
     link.click();
   }
 
+  // =========================================================================
+  // PRONUNCIATION LAB (A-Z DAILY VOCABULARY + SPEECH RECOGNITION)
+  // =========================================================================
+  const SpeechRecClass = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  let activeRecognition = null;
+  let pronLetter = 'A';
+  let pronLimit = 48;
+  let pronMastered = new Set();
+  let pronQuizItems = [];
+  let pronQuizIdx = 0;
+  let pronQuizScore = 0;
+
+  function normalizeSpoken(str) {
+    return String(str || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, '')
+      .trim();
+  }
+
+  function startSpeechCheck(targetWord, onListening, onDone) {
+    if (!SpeechRecClass) {
+      onDone({ supported: false, ok: false, heard: '' });
+      return;
+    }
+    try {
+      if (activeRecognition) {
+        activeRecognition.abort();
+        activeRecognition = null;
+      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+      const rec = new SpeechRecClass();
+      activeRecognition = rec;
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.maxAlternatives = 5;
+
+      let finished = false;
+      const finish = (payload) => {
+        if (finished) return;
+        finished = true;
+        activeRecognition = null;
+        onDone(payload);
+      };
+
+      rec.onstart = () => onListening();
+      rec.onresult = (event) => {
+        const target = normalizeSpoken(targetWord);
+        const results = event.results && event.results[0] ? Array.from(event.results[0]) : [];
+        const transcripts = results.map((r) => normalizeSpoken(r.transcript)).filter(Boolean);
+        const primaryHeard = transcripts[0] || '';
+        const isMatch = transcripts.some(
+          (t) => t === target || t.split(/\s+/).includes(target)
+        );
+        finish({ supported: true, ok: isMatch, heard: primaryHeard });
+      };
+      rec.onerror = (event) => {
+        finish({ supported: true, ok: false, error: event.error || 'unknown', heard: '' });
+      };
+      rec.onend = () => {
+        finish({ supported: true, ok: false, error: 'no-speech', heard: '' });
+      };
+      rec.start();
+    } catch (_) {
+      onDone({ supported: true, ok: false, error: 'failed', heard: '' });
+    }
+  }
+
+  function showPronToast(text, stateClass) {
+    if (!els.pronStatusToast) return;
+    els.pronStatusToast.hidden = false;
+    els.pronStatusToast.className = 'pron-status-toast' + (stateClass ? ' ' + stateClass : '');
+    els.pronStatusToast.textContent = text;
+  }
+
+  function updatePronScorePill() {
+    if (els.pronScorePill) {
+      els.pronScorePill.textContent = `✅ Tepat: ${pronMastered.size}`;
+    }
+  }
+
+  function renderPronAzBar() {
+    if (!els.pronAzBar) return;
+    const letters = ['ALL', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+    els.pronAzBar.innerHTML = '';
+    letters.forEach((lt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'az-btn';
+      btn.textContent = lt === 'ALL' ? 'Semua' : lt;
+      btn.setAttribute('aria-pressed', String(pronLetter === lt));
+      btn.addEventListener('click', () => {
+        pronLetter = lt;
+        pronLimit = 48;
+        renderPronAzBar();
+        renderPronList();
+      });
+      els.pronAzBar.appendChild(btn);
+    });
+  }
+
+  function getFilteredPronWords() {
+    const all = Array.isArray(window.DAILY_VOCAB) ? window.DAILY_VOCAB : [];
+    const query = (els.pronSearchInput ? els.pronSearchInput.value : '').trim().toLowerCase();
+    return all.filter((item) => {
+      if (!query && pronLetter !== 'ALL' && item.letter !== pronLetter) return false;
+      if (query) {
+        return item.en.toLowerCase().includes(query) || item.id.toLowerCase().includes(query);
+      }
+      return true;
+    });
+  }
+
+  function renderPronList() {
+    if (!els.pronGrid) return;
+    const filtered = getFilteredPronWords();
+    els.pronCount.textContent = `${filtered.length} kata`;
+    els.pronGrid.innerHTML = '';
+
+    if (filtered.length === 0) {
+      els.pronGrid.innerHTML = '<p class="modal-lead">Kata tidak ditemukan. Coba kata kunci lain ya!</p>';
+      els.pronMoreWrap.hidden = true;
+      return;
+    }
+
+    const slice = filtered.slice(0, pronLimit);
+    slice.forEach((item) => {
+      const card = document.createElement('div');
+      const isMastered = pronMastered.has(item.en.toLowerCase());
+      card.className = 'pron-card' + (isMastered ? ' mastered' : '');
+      card.innerHTML = `
+        <span class="pron-word-en" lang="en">${escapeHtml(item.en)}${isMastered ? ' ✅' : ''}</span>
+        <span class="pron-word-id">${escapeHtml(item.id)}</span>
+        <div class="pron-card-btns">
+          <button type="button" class="pron-mini-btn btn-norm" aria-label="Dengar ${escapeHtml(item.en)} kecepatan normal">🔊 Normal</button>
+          <button type="button" class="pron-mini-btn btn-slow" aria-label="Dengar ${escapeHtml(item.en)} kecepatan pelan">🐢 Pelan</button>
+          <button type="button" class="pron-mini-btn mic-btn" aria-label="Ucapkan ${escapeHtml(item.en)}">🎙️ Ucap</button>
+        </div>
+      `;
+
+      card.querySelector('.btn-norm').addEventListener('click', () => speakEnglish(item.en, 0.92));
+      card.querySelector('.btn-slow').addEventListener('click', () => speakEnglish(item.en, 0.56));
+
+      const micBtn = card.querySelector('.mic-btn');
+      micBtn.addEventListener('click', () => {
+        startSpeechCheck(
+          item.en,
+          () => {
+            micBtn.classList.add('listening');
+            micBtn.textContent = '🔴 Dengar...';
+            showPronToast(`🎙️ Silakan ucapkan kata: "${item.en}"`, '');
+          },
+          (res) => {
+            micBtn.classList.remove('listening');
+            micBtn.textContent = '🎙️ Ucap';
+            if (!res.supported) {
+              els.pronMicNotice.hidden = false;
+              showPronToast('Browser ini belum mendukung mikrofon otomatis. Gunakan Chrome/Edge/Safari.', 'is-try');
+              return;
+            }
+            if (res.ok) {
+              pronMastered.add(item.en.toLowerCase());
+              updatePronScorePill();
+              playTone('correct');
+              showPronToast(`✅ Hebat! Pengucapan "${item.en}" tepat!`, 'is-ok');
+              renderPronList();
+            } else if (res.error === 'not-allowed') {
+              showPronToast('⚠️ Izin mikrofon ditolak. Izinkan mikrofon di browser lalu coba lagi.', 'is-try');
+            } else {
+              playTone('wrong');
+              const heardInfo = res.heard ? ` Terdengar: "${res.heard}".` : ' Suara belum terdengar jelas.';
+              showPronToast(`💡 Belum tepat untuk "${item.en}".${heardInfo} Coba dengar 🐢 Pelan lalu ulangi!`, 'is-try');
+            }
+          }
+        );
+      });
+
+      els.pronGrid.appendChild(card);
+    });
+
+    els.pronMoreWrap.hidden = filtered.length <= pronLimit;
+  }
+
+  function startPronQuiz() {
+    const all = Array.isArray(window.DAILY_VOCAB) ? window.DAILY_VOCAB : [];
+    pronQuizItems = shuffleArray(all).slice(0, 10);
+    pronQuizIdx = 0;
+    pronQuizScore = 0;
+    renderPronQuizCard();
+  }
+
+  function renderPronQuizCard() {
+    if (!pronQuizItems.length) return;
+    const item = pronQuizItems[pronQuizIdx];
+    els.pronQuizStep.textContent = `Kata ${pronQuizIdx + 1} / ${pronQuizItems.length}`;
+    els.pronQuizHits.textContent = `Skor: ${pronQuizScore}`;
+    els.pronQuizWord.textContent = item.en;
+    els.pronQuizMeaning.textContent = item.id;
+    els.pronQuizFeedback.textContent = '';
+    els.pronQuizFeedback.style.color = '#334155';
+    els.btnPqSkip.textContent =
+      pronQuizIdx === pronQuizItems.length - 1 ? 'Selesai / Acak Baru 🔄' : 'Kata Berikutnya ➡️';
+  }
+
+  function setPronMode(mode) {
+    const isQuiz = mode === 'quiz';
+    els.pronListView.hidden = isQuiz;
+    els.pronQuizView.hidden = !isQuiz;
+    els.btnPronModeList.setAttribute('aria-pressed', String(!isQuiz));
+    els.btnPronModeQuiz.setAttribute('aria-pressed', String(isQuiz));
+    els.btnPronModeList.className = isQuiz ? 'btn btn-secondary btn-sm' : 'btn btn-primary btn-sm';
+    els.btnPronModeQuiz.className = isQuiz ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+    if (isQuiz && pronQuizItems.length === 0) {
+      startPronQuiz();
+    }
+  }
+
+  function openPronunciationDialog() {
+    if (els.pronMicNotice) {
+      els.pronMicNotice.hidden = Boolean(SpeechRecClass);
+    }
+    updatePronScorePill();
+    renderPronAzBar();
+    renderPronList();
+    setPronMode('list');
+    els.pronDialog.showModal();
+  }
+
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, '&amp;')
@@ -2393,6 +2648,92 @@
     });
 
     // Top bar modal openers
+    if (els.btnPronunciation) {
+      els.btnPronunciation.addEventListener('click', openPronunciationDialog);
+    }
+    if (els.pronSearchInput) {
+      els.pronSearchInput.addEventListener('input', () => {
+        pronLimit = 48;
+        renderPronList();
+      });
+    }
+    if (els.btnPronLoadMore) {
+      els.btnPronLoadMore.addEventListener('click', () => {
+        pronLimit += 48;
+        renderPronList();
+      });
+    }
+    if (els.btnPronModeList) {
+      els.btnPronModeList.addEventListener('click', () => setPronMode('list'));
+    }
+    if (els.btnPronModeQuiz) {
+      els.btnPronModeQuiz.addEventListener('click', () => setPronMode('quiz'));
+    }
+    if (els.btnPqNormal) {
+      els.btnPqNormal.addEventListener('click', () => {
+        if (pronQuizItems[pronQuizIdx]) speakEnglish(pronQuizItems[pronQuizIdx].en, 0.92);
+      });
+    }
+    if (els.btnPqSlow) {
+      els.btnPqSlow.addEventListener('click', () => {
+        if (pronQuizItems[pronQuizIdx]) speakEnglish(pronQuizItems[pronQuizIdx].en, 0.56);
+      });
+    }
+    if (els.btnPqSpeak) {
+      els.btnPqSpeak.addEventListener('click', () => {
+        const item = pronQuizItems[pronQuizIdx];
+        if (!item) return;
+        startSpeechCheck(
+          item.en,
+          () => {
+            els.btnPqSpeak.textContent = '🔴 Mendengarkan...';
+            els.pronQuizFeedback.textContent = `🎙️ Ucapkan "${item.en}" sekarang...`;
+            els.pronQuizFeedback.style.color = '#0369a1';
+          },
+          (res) => {
+            els.btnPqSpeak.textContent = '🎙️ Ucapkan Sekarang';
+            if (!res.supported) {
+              els.pronMicNotice.hidden = false;
+              els.pronQuizFeedback.textContent = 'Browser belum mendukung tes mikrofon otomatis.';
+              els.pronQuizFeedback.style.color = '#92400e';
+              return;
+            }
+            if (res.ok) {
+              pronQuizScore += 1;
+              pronMastered.add(item.en.toLowerCase());
+              updatePronScorePill();
+              playTone('correct');
+              els.pronQuizHits.textContent = `Skor: ${pronQuizScore}`;
+              els.pronQuizFeedback.textContent = `✅ Hebat! Pengucapan "${item.en}" sangat tepat!`;
+              els.pronQuizFeedback.style.color = '#16a34a';
+              if (pronQuizIdx === pronQuizItems.length - 1) launchConfetti();
+            } else if (res.error === 'not-allowed') {
+              els.pronQuizFeedback.textContent = '⚠️ Izinkan akses mikrofon pada browser lalu coba lagi.';
+              els.pronQuizFeedback.style.color = '#b91c1c';
+            } else {
+              playTone('wrong');
+              const heardMsg = res.heard ? ` Terdengar: "${res.heard}".` : '';
+              els.pronQuizFeedback.textContent = `💡 Hampir tepat!${heardMsg} Coba dengarkan 🐢 Pelan lalu ulangi.`;
+              els.pronQuizFeedback.style.color = '#b45309';
+            }
+          }
+        );
+      });
+    }
+    if (els.btnPqSkip) {
+      els.btnPqSkip.addEventListener('click', () => {
+        if (pronQuizIdx < pronQuizItems.length - 1) {
+          pronQuizIdx += 1;
+          renderPronQuizCard();
+        } else {
+          startPronQuiz();
+        }
+      });
+    }
+    if (els.btnPqRestart) {
+      els.btnPqRestart.addEventListener('click', startPronQuiz);
+    }
+
     els.btnDictionary.addEventListener('click', openDictionary);
     els.dictFilter.addEventListener('change', () => {
       renderDictionaryCards(getActiveProfile(), els.dictFilter.value);
@@ -2422,6 +2763,7 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     }
+    if (els.mobBtnPron) els.mobBtnPron.addEventListener('click', openPronunciationDialog);
     if (els.mobBtnDict) els.mobBtnDict.addEventListener('click', openDictionary);
     if (els.mobBtnPassport) els.mobBtnPassport.addEventListener('click', openPassport);
     if (els.mobBtnReport) els.mobBtnReport.addEventListener('click', openReport);

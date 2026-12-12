@@ -1949,6 +1949,224 @@ dialog::backdrop {
   }
 }
 
+/* Pronunciation Lab Modal */
+.pron-mode-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.pron-score-pill {
+  margin-left: auto;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #14532d;
+  border: 1.5px solid #16a34a;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.pron-search-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.pron-search-input {
+  flex: 1;
+  min-width: 200px;
+}
+
+.pron-az-bar {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  margin-bottom: 10px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.az-btn {
+  flex: 0 0 auto;
+  min-width: 34px;
+  min-block-size: 34px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-subtle);
+  background: #f8fafc;
+  color: var(--ink);
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.az-btn[aria-pressed="true"] {
+  background: var(--island-accent);
+  color: #fff;
+  border-color: var(--island-accent-dark);
+}
+
+.pron-status-toast {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  background: #e0f2fe;
+  border: 2px solid #38bdf8;
+  color: #0369a1;
+}
+
+.pron-status-toast.is-ok {
+  background: var(--success-bg);
+  border-color: var(--success);
+  color: #14532d;
+}
+
+.pron-status-toast.is-try {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
+.pron-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
+  gap: 10px;
+}
+
+.pron-card {
+  background: #f8fafc;
+  border: 2px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pron-card.mastered {
+  border-color: var(--success);
+  background: #f0fdf4;
+}
+
+.pron-word-en {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 1.18rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.pron-word-id {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.pron-card-btns {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+
+.pron-mini-btn {
+  flex: 1;
+  min-block-size: 36px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border-subtle);
+  background: #fff;
+  color: var(--ink);
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.pron-mini-btn:hover {
+  border-color: var(--island-accent);
+  background: var(--island-bg);
+}
+
+.pron-mini-btn.mic-btn {
+  background: #eff6ff;
+  border-color: #60a5fa;
+  color: #1d4ed8;
+}
+
+.pron-mini-btn.mic-btn.listening {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #b91c1c;
+}
+
+.pron-more-wrap {
+  text-align: center;
+  margin-top: 14px;
+}
+
+/* Pronunciation Random Challenge Card */
+.pron-quiz-card {
+  background: var(--island-bg);
+  border: 2px solid var(--island-border);
+  border-radius: var(--radius-md);
+  padding: 20px 16px;
+  text-align: center;
+}
+
+.pron-quiz-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  margin-bottom: 12px;
+}
+
+.pron-quiz-word {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 2.3rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+
+.pron-quiz-meaning {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  margin-bottom: 18px;
+}
+
+.pron-quiz-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.pron-quiz-feedback {
+  min-height: 28px;
+  font-weight: 800;
+  font-size: 0.96rem;
+  margin-bottom: 14px;
+}
+
+.pron-quiz-nav {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 /* Footer */
 .site-footer {
   text-align: center;
@@ -2240,10 +2458,10 @@ dialog::backdrop {
     min-block-size: 48px;
   }
 
-  /* Fixed Bottom Navigation Bar */
+  /* Fixed Bottom Navigation Bar (6 items) */
   .mobile-bottom-nav {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     position: fixed;
     left: 0;
     right: 0;
@@ -2252,8 +2470,14 @@ dialog::backdrop {
     background: rgba(255, 255, 255, 0.97);
     backdrop-filter: blur(10px);
     border-top: 2px solid var(--border-subtle);
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 2px calc(6px + env(safe-area-inset-bottom, 0px));
     box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+  }
+
+  .mob-nav-text {
+    font-size: 0.65rem;
+    font-weight: 800;
+    color: var(--ink-muted);
   }
 
   .mob-nav-btn {
