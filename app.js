@@ -80,8 +80,10 @@
     resultAccuracy: document.getElementById('result-accuracy'),
     resultCombo: document.getElementById('result-combo'),
     resultUnlock: document.getElementById('result-unlock'),
+    resultEvalBox: document.getElementById('result-eval-box'),
     resultReview: document.getElementById('result-review'),
     resultReviewList: document.getElementById('result-review-list'),
+    btnDownloadEvalPdf: document.getElementById('btn-download-eval-pdf'),
     btnReplayStage: document.getElementById('btn-replay-stage'),
 
     dictionaryDialog: document.getElementById('dictionary-dialog'),
@@ -95,6 +97,7 @@
 
     reportDialog: document.getElementById('report-dialog'),
     reportContent: document.getElementById('report-content'),
+    btnDownloadReportPdf: document.getElementById('btn-download-report-pdf'),
     btnNewStudent: document.getElementById('btn-new-student'),
     btnResetProgress: document.getElementById('btn-reset-progress'),
 
@@ -121,6 +124,7 @@
       stars: {}, // { [postId]: 0..3 }
       playedPosts: {}, // { [postId]: true }
       mistakes: [], // [{ postTitle, islandName, detail }]
+      history: [], // recent session evaluations
       sessionsCount: 0
     };
   }
@@ -497,6 +501,111 @@
     return shuffleArray([...primary, ...extras]).slice(0, targetCount);
   }
 
+  let lastEvaluation = null;
+  let cachedLogoDataUrl = null;
+
+  function getSkillCategory(type) {
+    const map = {
+      'listen-tap': 'Listening',
+      'match-pair': 'Vocabulary',
+      'spell-fill': 'Spelling',
+      'word-scramble': 'Sentence Structure',
+      'step-order': 'Sequencing / Procedure',
+      'fill-blank': 'Grammar & Vocab',
+      'mini-reading': 'Reading',
+      'dialog-chat': 'Dialog / Communication'
+    };
+    return map[type] || 'General English';
+  }
+
+  function getGradePredicate(accuracy) {
+    if (accuracy >= 90) {
+      return {
+        letter: 'A',
+        label: 'Sangat Baik',
+        cssClass: '',
+        advice: 'Penguasaan materi luar biasa! Siap lanjut ke pos berikutnya atau tantang diri di level Hard.'
+      };
+    }
+    if (accuracy >= 80) {
+      return {
+        letter: 'B',
+        label: 'Baik',
+        cssClass: '',
+        advice: 'Pemahaman sudah baik. Tinjau kembali poin yang terlewat agar bisa meraih 3 bintang penuh.'
+      };
+    }
+    if (accuracy >= 60) {
+      return {
+        letter: 'C',
+        label: 'Cukup',
+        cssClass: 'grade-c',
+        advice: 'Sudah lulus pos ini. Latih lagi kosakata di Buku Kamus Mini dan ulangi kuis untuk hasil maksimal.'
+      };
+    }
+    return {
+      letter: 'D',
+      label: 'Perlu Bimbingan',
+      cssClass: 'grade-d',
+      advice: 'Ayo berlatih santai bersama guru/orang tua menggunakan level Easy dan tombol audio pengucapan.'
+    };
+  }
+
+  function buildSkillBreakdown(answerLog) {
+    const stats = {};
+    (answerLog || []).forEach((item) => {
+      const key = item.skill;
+      if (!stats[key]) stats[key] = { skill: key, correct: 0, total: 0 };
+      stats[key].total += 1;
+      if (item.isCorrect) stats[key].correct += 1;
+    });
+    return Object.values(stats);
+  }
+
+  function loadLogoDataUrl() {
+    if (cachedLogoDataUrl) return Promise.resolve(cachedLogoDataUrl);
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth || 128;
+          canvas.height = img.naturalHeight || 128;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          cachedLogoDataUrl = canvas.toDataURL('image/png');
+          resolve(cachedLogoDataUrl);
+        } catch (_) {
+          resolve(null);
+        }
+      };
+      img.onerror = () => resolve(null);
+      img.src = 'logo-mfs.png';
+    });
+  }
+
+  function formatDateId(dateObj) {
+    try {
+      return new Intl.DateTimeFormat('id-ID', {
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      }).format(dateObj || new Date());
+    } catch (_) {
+      return new Date().toLocaleString();
+    }
+  }
+
+  function sanitizeFilename(str) {
+    return String(str || 'siswa')
+      .replace(/[^a-zA-Z0-9_-]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 32) || 'siswa';
+  }
+
   function startStage(island, post) {
     const profile = getActiveProfile();
     if (!hasValidPlayerName(profile)) {
@@ -519,6 +628,7 @@
       bestCombo: 0,
       answered: false,
       wrongItems: [],
+      answerLog: [],
       timeLeft: difficulty === 'hard' ? hardSeconds : 0,
       timerId: null
     };
@@ -636,6 +746,14 @@
   function handleAnswer(isCorrect, q) {
     if (session.answered) return;
     session.answered = true;
+
+    session.answerLog.push({
+      num: session.index + 1,
+      skill: getSkillCategory(q.type),
+      prompt: q.prompt || q.sentence || q.question || 'Soal',
+      isCorrect: Boolean(isCorrect),
+      explanation: q.explanation || ''
+    });
 
     if (isCorrect) {
       session.correctCount += 1;
@@ -1191,6 +1309,43 @@
       });
     });
     profile.mistakes = profile.mistakes.slice(0, 25);
+
+    const predicate = getGradePredicate(accuracy);
+    const skills = buildSkillBreakdown(session.answerLog);
+    const evalRecord = {
+      dateStr: formatDateId(new Date()),
+      studentName: profile.name,
+      islandName: session.island.name,
+      grade: session.island.grade,
+      phase: session.island.phase,
+      postNumber: session.post.number,
+      postTitle: session.post.title,
+      difficulty: session.difficulty,
+      correctCount: session.correctCount,
+      total,
+      accuracy,
+      bestCombo: session.bestCombo,
+      earnedStars,
+      timedOut,
+      predicate,
+      skills,
+      answerLog: session.answerLog.slice()
+    };
+    lastEvaluation = evalRecord;
+
+    if (!Array.isArray(profile.history)) profile.history = [];
+    profile.history.unshift({
+      dateStr: evalRecord.dateStr,
+      grade: evalRecord.grade,
+      islandName: evalRecord.islandName,
+      postTitle: evalRecord.postTitle,
+      difficulty: evalRecord.difficulty,
+      correctCount: evalRecord.correctCount,
+      total: evalRecord.total,
+      accuracy: evalRecord.accuracy,
+      predikat: `${predicate.letter} (${predicate.label})`
+    });
+    profile.history = profile.history.slice(0, 15);
     saveStore();
 
     // Result Modal UI
@@ -1231,6 +1386,22 @@
       els.resultUnlock.textContent = unlockMessages.join(' ');
     } else {
       els.resultUnlock.hidden = true;
+    }
+
+    // Evaluation summary inside Result Modal
+    if (els.resultEvalBox) {
+      const skillChips = skills
+        .map((s) => `<span class="eval-skill-chip">${escapeHtml(s.skill)}: ${s.correct}/${s.total}</span>`)
+        .join('');
+      els.resultEvalBox.hidden = false;
+      els.resultEvalBox.innerHTML = `
+        <div class="eval-head-row">
+          <h2 class="eval-heading">📋 Evaluasi Belajar</h2>
+          <span class="eval-grade-badge ${predicate.cssClass}">Predikat ${predicate.letter} — ${predicate.label}</span>
+        </div>
+        <div class="eval-skills">${skillChips}</div>
+        <p class="eval-advice">💡 ${escapeHtml(predicate.advice)}</p>
+      `;
     }
 
     // Missed review
@@ -1377,6 +1548,30 @@
           </ul>`
         : '<p style="margin:6px 0 0; color:#16a34a; font-weight:800;">Belum ada catatan kesalahan. Bagus sekali!</p>';
 
+    const historyRows = Array.isArray(profile.history) && profile.history.length > 0
+      ? `<h2 class="section-heading" style="margin-top:16px;">Riwayat Evaluasi Terakhir</h2>
+         <table class="report-table">
+           <thead>
+             <tr>
+               <th scope="col">Tanggal</th>
+               <th scope="col">Materi</th>
+               <th scope="col">Level</th>
+               <th scope="col">Nilai</th>
+             </tr>
+           </thead>
+           <tbody>
+             ${profile.history.slice(0, 6).map((h) => `
+               <tr>
+                 <td>${escapeHtml(h.dateStr)}</td>
+                 <td>Kls ${h.grade} · ${escapeHtml(h.postTitle)}</td>
+                 <td style="text-transform:capitalize;">${escapeHtml(h.difficulty || 'normal')}</td>
+                 <td><strong>${h.accuracy}</strong> (${h.correctCount}/${h.total}) · ${escapeHtml(h.predikat)}</td>
+               </tr>
+             `).join('')}
+           </tbody>
+         </table>`
+      : '';
+
     els.reportContent.innerHTML = `
       <p class="modal-lead">
         Siswa: <strong>${profile.avatar} ${escapeHtml(profile.name)}</strong> ·
@@ -1395,11 +1590,434 @@
         </thead>
         <tbody>${rowsHtml}</tbody>
       </table>
+      ${historyRows}
       <h2 class="section-heading">Materi yang Perlu Diulang</h2>
       ${mistakesHtml}
     `;
 
     els.reportDialog.showModal();
+  }
+
+  // =========================================================================
+  // PDF EVALUATION EXPORT (jsPDF — 100% OFFLINE)
+  // =========================================================================
+  function cleanPdfText(str) {
+    // Keep Latin/ASCII + standard punctuation safe for jsPDF built-in Helvetica font
+    return String(str || '')
+      .replace(/[^\x20-\x7E\u00C0-\u00FF\n]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  async function downloadSessionEvaluationPdf() {
+    if (!lastEvaluation) return;
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      window.alert('Pustaka PDF belum siap. Silakan muat ulang halaman.');
+      return;
+    }
+
+    const ev = lastEvaluation;
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const pageW = doc.internal.pageSize.getWidth();
+    const pageH = doc.internal.pageSize.getHeight();
+    let y = 16;
+
+    // Header band
+    doc.setFillColor(255, 251, 235);
+    doc.rect(0, 0, pageW, 38, 'F');
+    doc.setDrawColor(245, 158, 11);
+    doc.setLineWidth(1.2);
+    doc.line(0, 38, pageW, 38);
+
+    const logoData = await loadLogoDataUrl();
+    if (logoData) {
+      doc.addImage(logoData, 'PNG', 14, 7, 22, 22);
+    }
+
+    const titleX = logoData ? 41 : 16;
+    doc.setTextColor(15, 23, 42);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.text('LAPORAN EVALUASI HASIL BELAJAR', titleX, 16);
+
+    doc.setFontSize(11);
+    doc.setTextColor(180, 83, 9);
+    doc.text('English Island Adventure - SD Kelas 1-6', titleX, 23);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(71, 85, 105);
+    doc.text('Karya: Mario Fahmi Syahrial, M.Pd', titleX, 30);
+
+    y = 48;
+
+    // Identity Box
+    doc.setFillColor(248, 250, 252);
+    doc.setDrawColor(203, 213, 225);
+    doc.setLineWidth(0.4);
+    doc.roundedRect(14, y, pageW - 28, 30, 3, 3, 'FD');
+
+    doc.setFontSize(10);
+    doc.setTextColor(15, 23, 42);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Nama Siswa', 19, y + 8);
+    doc.text('Pulau / Kelas', 19, y + 16);
+    doc.text('Materi Pos', 19, y + 24);
+
+    doc.setFont('helvetica', 'normal');
+    doc.text(': ' + cleanPdfText(ev.studentName), 48, y + 8);
+    doc.text(': ' + cleanPdfText(`${ev.islandName} (Kelas ${ev.grade})`), 48, y + 16);
+    doc.text(': ' + cleanPdfText(`Pos ${ev.postNumber} - ${ev.postTitle}`), 48, y + 24);
+
+    doc.setFont('helvetica', 'bold');
+    doc.text('Tanggal', 124, y + 8);
+    doc.text('Level Soal', 124, y + 16);
+    doc.text('Predikat', 124, y + 24);
+
+    doc.setFont('helvetica', 'normal');
+    doc.text(': ' + cleanPdfText(ev.dateStr), 146, y + 8);
+    doc.text(': ' + cleanPdfText(String(ev.difficulty || 'normal').toUpperCase()), 146, y + 16);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(22, 163, 74);
+    doc.text(`: ${ev.predicate.letter} (${ev.predicate.label})`, 146, y + 24);
+
+    y += 38;
+
+    // 4 Score Metric Cards
+    const cardW = (pageW - 28 - 9) / 4;
+    const metrics = [
+      { label: 'NILAI AKHIR', value: `${ev.accuracy} / 100` },
+      { label: 'JAWABAN BENAR', value: `${ev.correctCount} / ${ev.total}` },
+      { label: 'BINTANG', value: `${ev.earnedStars} / 3 Bintang` },
+      { label: 'KOMBO TERBAIK', value: `${ev.bestCombo}x` }
+    ];
+    metrics.forEach((m, idx) => {
+      const cx = 14 + idx * (cardW + 3);
+      doc.setFillColor(255, 255, 255);
+      doc.setDrawColor(226, 232, 240);
+      doc.roundedRect(cx, y, cardW, 20, 2.5, 2.5, 'FD');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.5);
+      doc.setTextColor(100, 116, 139);
+      doc.text(m.label, cx + cardW / 2, y + 7, { align: 'center' });
+      doc.setFontSize(11.5);
+      doc.setTextColor(15, 23, 42);
+      doc.text(m.value, cx + cardW / 2, y + 15, { align: 'center' });
+    });
+
+    y += 28;
+
+    // Skill Analysis Section
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(15, 23, 42);
+    doc.text('A. Analisis Keterampilan Bahasa Inggris', 14, y);
+    y += 6;
+
+    doc.setFontSize(9.5);
+    ev.skills.forEach((s) => {
+      const pct = Math.round((s.correct / s.total) * 100);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(30, 41, 59);
+      doc.text(`- ${cleanPdfText(s.skill)}`, 18, y);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`${s.correct} / ${s.total} benar (${pct}%)`, 85, y);
+
+      // Mini progress bar
+      doc.setFillColor(226, 232, 240);
+      doc.rect(128, y - 3.2, 62, 3.6, 'F');
+      doc.setFillColor(pct >= 80 ? 22 : pct >= 60 ? 245 : 220, pct >= 80 ? 163 : pct >= 60 ? 158 : 38, pct >= 80 ? 74 : pct >= 60 ? 11 : 38);
+      doc.rect(128, y - 3.2, Math.max(2, (62 * pct) / 100), 3.6, 'F');
+      y += 7;
+    });
+
+    y += 3;
+
+    // Recommendation Box
+    doc.setFillColor(239, 246, 255);
+    doc.setDrawColor(147, 197, 253);
+    const adviceLines = doc.splitTextToSize('Rekomendasi Belajar: ' + cleanPdfText(ev.predicate.advice), pageW - 36);
+    const adviceH = adviceLines.length * 5 + 8;
+    doc.roundedRect(14, y, pageW - 28, adviceH, 2.5, 2.5, 'FD');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.setTextColor(30, 64, 175);
+    doc.text(adviceLines, 18, y + 6.5);
+    y += adviceH + 8;
+
+    // Question-by-Question Evaluation Table
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(15, 23, 42);
+    doc.text('B. Rincian Evaluasi Per Soal', 14, y);
+    y += 5;
+
+    // Table header
+    const drawTableHeader = () => {
+      doc.setFillColor(15, 23, 42);
+      doc.rect(14, y, pageW - 28, 7.5, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.setTextColor(255, 255, 255);
+      doc.text('No', 17, y + 5);
+      doc.text('Keterampilan', 27, y + 5);
+      doc.text('Status', 66, y + 5);
+      doc.text('Catatan / Pembahasan Materi', 86, y + 5);
+      y += 7.5;
+    };
+    drawTableHeader();
+
+    ev.answerLog.forEach((item, idx) => {
+      const noteText = cleanPdfText(item.explanation || item.prompt);
+      const noteLines = doc.splitTextToSize(noteText, pageW - 104);
+      const rowH = Math.max(7, noteLines.length * 4.2 + 2.8);
+
+      if (y + rowH > pageH - 26) {
+        doc.addPage();
+        y = 18;
+        drawTableHeader();
+      }
+
+      if (idx % 2 === 1) {
+        doc.setFillColor(248, 250, 252);
+        doc.rect(14, y, pageW - 28, rowH, 'F');
+      }
+      doc.setDrawColor(226, 232, 240);
+      doc.line(14, y + rowH, pageW - 14, y + rowH);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(15, 23, 42);
+      doc.text(String(item.num), 17, y + 4.8);
+      doc.text(cleanPdfText(item.skill), 27, y + 4.8);
+
+      doc.setFont('helvetica', 'bold');
+      if (item.isCorrect) {
+        doc.setTextColor(22, 163, 74);
+        doc.text('BENAR', 66, y + 4.8);
+      } else {
+        doc.setTextColor(220, 38, 38);
+        doc.text('ULANGI', 66, y + 4.8);
+      }
+
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(51, 65, 85);
+      doc.text(noteLines, 86, y + 4.8);
+      y += rowH;
+    });
+
+    // Signature & Footer
+    if (y > pageH - 36) {
+      doc.addPage();
+      y = 22;
+    } else {
+      y += 10;
+    }
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(71, 85, 105);
+    doc.text('Mengetahui, Guru / Orang Tua', pageW - 64, y);
+    doc.line(pageW - 68, y + 16, pageW - 18, y + 16);
+
+    doc.setFontSize(8);
+    doc.setTextColor(100, 116, 139);
+    doc.text('English Island Adventure (SD Kelas 1-6) | Karya: Mario Fahmi Syahrial, M.Pd', 14, pageH - 10);
+
+    const fileName = `Evaluasi-${sanitizeFilename(ev.studentName)}-Kls${ev.grade}-Pos${ev.postNumber}.pdf`;
+    doc.save(fileName);
+  }
+
+  async function downloadFullReportPdf() {
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      window.alert('Pustaka PDF belum siap. Silakan muat ulang halaman.');
+      return;
+    }
+
+    const profile = getActiveProfile();
+    const totalStars = getTotalStars(profile);
+    const maxStars = getMaxTotalStars();
+    const overallPct = Math.round((totalStars / maxStars) * 100);
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const pageW = doc.internal.pageSize.getWidth();
+    const pageH = doc.internal.pageSize.getHeight();
+    let y = 16;
+
+    // Header
+    doc.setFillColor(255, 251, 235);
+    doc.rect(0, 0, pageW, 38, 'F');
+    doc.setDrawColor(245, 158, 11);
+    doc.setLineWidth(1.2);
+    doc.line(0, 38, pageW, 38);
+
+    const logoData = await loadLogoDataUrl();
+    if (logoData) {
+      doc.addImage(logoData, 'PNG', 14, 7, 22, 22);
+    }
+
+    const titleX = logoData ? 41 : 16;
+    doc.setTextColor(15, 23, 42);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(15.5);
+    doc.text('LAPORAN PERKEMBANGAN BELAJAR SISWA', titleX, 16);
+
+    doc.setFontSize(10.5);
+    doc.setTextColor(180, 83, 9);
+    doc.text('English Island Adventure - SD Kelas 1-6 (Kurikulum Merdeka)', titleX, 23);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(71, 85, 105);
+    doc.text('Karya: Mario Fahmi Syahrial, M.Pd', titleX, 30);
+
+    y = 48;
+
+    // Student Summary
+    doc.setFillColor(248, 250, 252);
+    doc.setDrawColor(203, 213, 225);
+    doc.roundedRect(14, y, pageW - 28, 22, 3, 3, 'FD');
+
+    doc.setFontSize(10);
+    doc.setTextColor(15, 23, 42);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Nama Siswa', 19, y + 8);
+    doc.text('Total Bintang', 19, y + 16);
+    doc.setFont('helvetica', 'normal');
+    doc.text(': ' + cleanPdfText(profile.name), 50, y + 8);
+    doc.text(`: ${totalStars} / ${maxStars} Bintang (${overallPct}%)`, 50, y + 16);
+
+    doc.setFont('helvetica', 'bold');
+    doc.text('Tanggal Cetak', 120, y + 8);
+    doc.text('Sesi Selesai', 120, y + 16);
+    doc.setFont('helvetica', 'normal');
+    doc.text(': ' + cleanPdfText(formatDateId(new Date())), 150, y + 8);
+    doc.text(`: ${profile.sessionsCount || 0} sesi`, 150, y + 16);
+
+    y += 30;
+
+    // 7-Island Progress Table
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(15, 23, 42);
+    doc.text('A. Rekapitulasi Capaian Per Pulau (Kelas 1-6)', 14, y);
+    y += 5;
+
+    doc.setFillColor(15, 23, 42);
+    doc.rect(14, y, pageW - 28, 7.5, 'F');
+    doc.setFontSize(8.5);
+    doc.setTextColor(255, 255, 255);
+    doc.text('Kelas & Pulau', 17, y + 5);
+    doc.text('Fokus Kurikulum', 72, y + 5);
+    doc.text('Pos', 136, y + 5);
+    doc.text('Bintang', 153, y + 5);
+    doc.text('Status', 174, y + 5);
+    y += 7.5;
+
+    window.ISLANDS.forEach((island, idx) => {
+      const stars = getIslandStars(profile, island);
+      const totalPosts = island.posts.length;
+      const donePosts = island.posts.filter((p) => (profile.stars[p.id] || 0) >= 1).length;
+      const status = donePosts === totalPosts ? 'Tuntas' : donePosts > 0 ? 'Proses' : 'Belum';
+
+      if (idx % 2 === 1) {
+        doc.setFillColor(248, 250, 252);
+        doc.rect(14, y, pageW - 28, 7.5, 'F');
+      }
+      doc.setDrawColor(226, 232, 240);
+      doc.line(14, y + 7.5, pageW - 14, y + 7.5);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.setTextColor(15, 23, 42);
+      doc.text(cleanPdfText(`Kls ${island.grade} - ${island.name}`), 17, y + 5);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(71, 85, 105);
+      doc.text(cleanPdfText(island.phase).slice(0, 34), 72, y + 5);
+      doc.text(`${donePosts}/${totalPosts}`, 136, y + 5);
+      doc.text(`${stars}/${getIslandMaxStars(island)}`, 153, y + 5);
+      doc.text(status, 174, y + 5);
+      y += 7.5;
+    });
+
+    y += 8;
+
+    // Recent History
+    if (Array.isArray(profile.history) && profile.history.length > 0) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(11);
+      doc.setTextColor(15, 23, 42);
+      doc.text('B. Riwayat Evaluasi Sesi Terakhir', 14, y);
+      y += 6;
+
+      doc.setFontSize(8.5);
+      profile.history.slice(0, 8).forEach((h) => {
+        if (y > pageH - 30) {
+          doc.addPage();
+          y = 18;
+        }
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(30, 41, 59);
+        const line = cleanPdfText(
+          `- [${h.dateStr}] Kls ${h.grade} (${h.postTitle}) | Level: ${String(h.difficulty || 'normal').toUpperCase()} | Nilai: ${h.accuracy} (${h.correctCount}/${h.total}) | ${h.predikat}`
+        );
+        const wrapped = doc.splitTextToSize(line, pageW - 30);
+        doc.text(wrapped, 16, y);
+        y += wrapped.length * 4.5 + 1.5;
+      });
+      y += 5;
+    }
+
+    // Mistakes to Review
+    if (y > pageH - 42) {
+      doc.addPage();
+      y = 18;
+    }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(15, 23, 42);
+    doc.text('C. Catatan Materi yang Perlu Diulang', 14, y);
+    y += 6;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.8);
+    if (profile.mistakes && profile.mistakes.length > 0) {
+      profile.mistakes.slice(0, 8).forEach((m) => {
+        if (y > pageH - 28) {
+          doc.addPage();
+          y = 18;
+        }
+        const txt = cleanPdfText(`- Kelas ${m.grade} (${m.postTitle}): ${m.detail}`);
+        const wrapped = doc.splitTextToSize(txt, pageW - 32);
+        doc.setTextColor(153, 27, 27);
+        doc.text(wrapped, 16, y);
+        y += wrapped.length * 4.5 + 1.5;
+      });
+    } else {
+      doc.setTextColor(22, 163, 74);
+      doc.text('Belum ada catatan kesalahan. Pertahankan prestasi belajarmu!', 16, y);
+      y += 8;
+    }
+
+    // Footer & Signature
+    y = Math.max(y + 8, pageH - 36);
+    if (y > pageH - 26) {
+      doc.addPage();
+      y = 24;
+    }
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
+    doc.setTextColor(71, 85, 105);
+    doc.text('Mengetahui, Guru / Orang Tua', pageW - 64, y);
+    doc.line(pageW - 68, y + 15, pageW - 18, y + 15);
+
+    doc.setFontSize(8);
+    doc.setTextColor(100, 116, 139);
+    doc.text('English Island Adventure (SD Kelas 1-6) | Karya: Mario Fahmi Syahrial, M.Pd', 14, pageH - 10);
+
+    doc.save(`Laporan-Evaluasi-${sanitizeFilename(profile.name)}.pdf`);
   }
 
   // =========================================================================
@@ -1715,6 +2333,10 @@
     });
 
     // Result dialog actions
+    if (els.btnDownloadEvalPdf) {
+      els.btnDownloadEvalPdf.addEventListener('click', downloadSessionEvaluationPdf);
+    }
+
     els.btnReplayStage.addEventListener('click', () => {
       const { island, post } = session;
       els.resultDialog.close();
@@ -1741,6 +2363,9 @@
 
     els.btnPassport.addEventListener('click', openPassport);
     els.btnReport.addEventListener('click', openReport);
+    if (els.btnDownloadReportPdf) {
+      els.btnDownloadReportPdf.addEventListener('click', downloadFullReportPdf);
+    }
     els.btnQr.addEventListener('click', openQrDialog);
 
     els.qrGradeSelect.addEventListener('change', () => {
@@ -1787,6 +2412,7 @@
       profile.stars = {};
       profile.playedPosts = {};
       profile.mistakes = [];
+      profile.history = [];
       profile.sessionsCount = 0;
       saveStore();
       els.reportDialog.close();

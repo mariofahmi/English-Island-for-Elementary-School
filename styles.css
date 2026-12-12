@@ -474,6 +474,16 @@ h1, h2, h3, .brand-title, .island-title, .modal-title {
   background: #fecaca;
 }
 
+.btn-pdf {
+  background: #b91c1c;
+  color: #ffffff;
+  box-shadow: 0 4px 0 #7f1d1d;
+}
+
+.btn-pdf:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
 /* ==========================================================================
    ISLAND TABS (6 GRADES)
    ========================================================================== */
@@ -1553,6 +1563,78 @@ dialog::backdrop {
   padding-left: 18px;
   font-size: 0.9rem;
   font-weight: 700;
+}
+
+.eval-summary-box {
+  text-align: left;
+  background: #f8fafc;
+  border: 2px solid #cbd5e1;
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+
+.eval-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.eval-heading {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.eval-grade-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  background: #dcfce7;
+  color: #14532d;
+  border: 1.5px solid #16a34a;
+}
+
+.eval-grade-badge.grade-c {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #f59e0b;
+}
+
+.eval-grade-badge.grade-d {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #dc2626;
+}
+
+.eval-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.eval-skill-chip {
+  font-size: 0.8rem;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid var(--border-subtle);
+  color: #334155;
+}
+
+.eval-advice {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #475569;
 }
 
 .modal-actions {
