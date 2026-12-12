@@ -12,7 +12,7 @@
   let store = loadStore();
   let activeIslandId = window.ISLANDS[0].id;
   let soundEnabled = true;
-  let timerEnabled = false;
+  let difficulty = 'normal'; // 'easy' | 'normal' | 'hard'
   let audioCtx = null;
 
   // Active game session state
@@ -50,9 +50,8 @@
     islandTitle: document.getElementById('island-title'),
     islandDesc: document.getElementById('island-desc'),
     islandStars: document.getElementById('island-stars'),
-    timerToggleWrap: document.getElementById('timer-toggle-wrap'),
-    btnToggleTimer: document.getElementById('btn-toggle-timer'),
-    timerToggleText: document.getElementById('timer-toggle-text'),
+    difficultyPicker: document.getElementById('difficulty-picker'),
+    difficultyHint: document.getElementById('difficulty-hint'),
     postGrid: document.getElementById('post-grid'),
 
     gameView: document.getElementById('game-view'),
@@ -60,6 +59,7 @@
     gamePosTitle: document.getElementById('game-pos-title'),
     gameProgressFill: document.getElementById('game-progress-fill'),
     gameStepText: document.getElementById('game-step-text'),
+    difficultyPill: document.getElementById('difficulty-pill'),
     comboPill: document.getElementById('combo-pill'),
     timerPill: document.getElementById('timer-pill'),
     questionCard: document.getElementById('question-card'),
@@ -374,7 +374,6 @@
 
       btn.addEventListener('click', () => {
         activeIslandId = island.id;
-        timerEnabled = false;
         renderMap();
       });
 
@@ -401,23 +400,29 @@
     els.islandDesc.textContent = island.description;
     els.islandStars.textContent = `⭐ ${getIslandStars(profile, island)} / ${getIslandMaxStars(island)}`;
 
-    // Optional timer toggle for Grade 3-6
-    if (island.allowTimer) {
-      els.timerToggleWrap.hidden = false;
-      els.btnToggleTimer.setAttribute('aria-pressed', String(timerEnabled));
-      els.timerToggleText.textContent = timerEnabled
-        ? `Mode Timer Aktif (${island.timerSeconds} dtk)`
-        : 'Mode Santai (Tanpa Timer)';
-    } else {
-      els.timerToggleWrap.hidden = true;
-      timerEnabled = false;
+    // Difficulty selector state
+    const isJuara = island.id === 'juara';
+    const countLabel = isJuara ? '20/20' : '15/15';
+    const diffDescriptions = {
+      easy: `${countLabel} soal acak · Tanpa timer + petunjuk penuh`,
+      normal: `${countLabel} soal acak · Campuran seimbang tanpa timer`,
+      hard: `${countLabel} soal acak · Timer aktif (${isJuara ? 140 : 105} dtk) & tanpa petunjuk`
+    };
+    if (els.difficultyPicker) {
+      els.difficultyPicker.querySelectorAll('.diff-btn').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.diff === difficulty));
+      });
+    }
+    if (els.difficultyHint) {
+      els.difficultyHint.textContent = diffDescriptions[difficulty];
     }
 
-    // Render 3 Pos cards
+    // Render Pos cards
     els.postGrid.innerHTML = '';
     island.posts.forEach((post, idx) => {
       const unlocked = isPostUnlocked(profile, island, idx);
       const stars = profile.stars[post.id] || 0;
+      const stageTotal = isJuara ? post.questions.length : 15;
 
       const li = document.createElement('li');
       li.className = 'post-card' + (unlocked ? '' : ' locked');
@@ -429,7 +434,7 @@
             <span class="post-stars" aria-label="${stars} dari 3 bintang">${formatStarsVisual(stars)}</span>
           </div>
           <h3 class="post-title">${post.number}. ${post.title}</h3>
-          <p class="post-en" lang="en">${post.enTitle} · ${post.questions.length} Soal</p>
+          <p class="post-en" lang="en">${post.enTitle} · ${stageTotal} Soal Acak</p>
         </div>
       `;
 
@@ -463,8 +468,35 @@
   }
 
   // =========================================================================
-  // GAME ENGINE (6 INTERACTIVE MECHANICS)
+  // GAME ENGINE (SHUFFLED 15/15 DECK + EASY / NORMAL / HARD)
   // =========================================================================
+  function getQuestionWeight(q, diff) {
+    const easyTypes = new Set(['listen-tap', 'match-pair', 'spell-fill']);
+    const hardTypes = new Set(['word-scramble', 'step-order', 'mini-reading', 'dialog-chat']);
+    if (diff === 'easy') return easyTypes.has(q.type) ? 0 : 1;
+    if (diff === 'hard') return hardTypes.has(q.type) ? 0 : 1;
+    return 0;
+  }
+
+  function buildShuffledDeck(island, post, diff) {
+    if (island.id === 'juara') {
+      return shuffleArray(post.questions);
+    }
+
+    const targetCount = 15;
+    const primary = shuffleArray(post.questions);
+    const othersRaw = island.posts
+      .filter((p) => p.id !== post.id)
+      .flatMap((p) => p.questions);
+
+    // Prioritize extra questions based on chosen difficulty
+    const preferred = shuffleArray(othersRaw.filter((q) => getQuestionWeight(q, diff) === 0));
+    const secondary = shuffleArray(othersRaw.filter((q) => getQuestionWeight(q, diff) !== 0));
+    const extras = [...preferred, ...secondary].slice(0, Math.max(0, targetCount - primary.length));
+
+    return shuffleArray([...primary, ...extras]).slice(0, targetCount);
+  }
+
   function startStage(island, post) {
     const profile = getActiveProfile();
     if (!hasValidPlayerName(profile)) {
@@ -473,16 +505,21 @@
     }
 
     stopTimer();
+    const deck = buildShuffledDeck(island, post, difficulty);
+    const hardSeconds = island.id === 'juara' ? 140 : 105;
+
     session = {
       island,
       post,
+      difficulty,
+      questions: deck,
       index: 0,
       correctCount: 0,
       combo: 0,
       bestCombo: 0,
       answered: false,
       wrongItems: [],
-      timeLeft: timerEnabled && island.allowTimer ? island.timerSeconds : 0,
+      timeLeft: difficulty === 'hard' ? hardSeconds : 0,
       timerId: null
     };
 
@@ -490,6 +527,12 @@
     els.gameView.hidden = false;
     els.gamePosTitle.textContent = `${island.icon} Pos ${post.number}: ${post.title}`;
     document.title = `Pos ${post.number}: ${post.title} | English Island`;
+
+    if (els.difficultyPill) {
+      const diffLabels = { easy: '🟢 Easy', normal: '🟡 Normal', hard: '🔴 Hard' };
+      els.difficultyPill.textContent = diffLabels[difficulty];
+      els.difficultyPill.className = 'difficulty-pill is-' + difficulty;
+    }
 
     if (session.timeLeft > 0) {
       els.timerPill.hidden = false;
@@ -525,7 +568,7 @@
   }
 
   function updateProgressUI() {
-    const total = session.post.questions.length;
+    const total = session.questions.length;
     const current = session.index + 1;
     els.gameStepText.textContent = `Soal ${current} / ${total}`;
     els.gameProgressFill.style.width = `${Math.round((session.index / total) * 100)}%`;
@@ -567,7 +610,7 @@
     els.feedbackBanner.className = 'feedback-banner';
     updateProgressUI();
 
-    const q = session.post.questions[session.index];
+    const q = session.questions[session.index];
     els.questionCard.innerHTML = '';
 
     const tag = document.createElement('span');
@@ -609,13 +652,14 @@
       session.wrongItems.push(q.explanation);
       els.feedbackBanner.className = 'feedback-banner is-wrong';
       els.feedbackIcon.textContent = '💡';
-      els.feedbackTitle.textContent = 'Hampir tepat! Yuk ingat lagi:';
-      els.feedbackDetail.textContent = `${q.hint} (${q.explanation})`;
+      els.feedbackTitle.textContent = session.difficulty === 'hard' ? 'Belum tepat! (Mode Hard)' : 'Hampir tepat! Yuk ingat lagi:';
+      els.feedbackDetail.textContent =
+        session.difficulty === 'hard' ? q.explanation : `${q.hint} (${q.explanation})`;
     }
 
     updateProgressUI();
     els.btnNextQuestion.textContent =
-      session.index === session.post.questions.length - 1 ? 'Lihat Hasil 🏆' : 'Lanjut ➡️';
+      session.index === session.questions.length - 1 ? 'Lihat Hasil 🏆' : 'Lanjut ➡️';
     els.feedbackBanner.hidden = false;
     els.btnNextQuestion.focus();
   }
@@ -645,7 +689,8 @@
     const grid = document.createElement('div');
     grid.className = 'options-grid';
 
-    q.options.forEach((opt) => {
+    const shuffledOpts = shuffleArray(q.options);
+    shuffledOpts.forEach((opt) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'option-card';
@@ -658,7 +703,7 @@
         grid.querySelectorAll('button').forEach((b) => (b.disabled = true));
         btn.classList.add(opt.correct ? 'correct' : 'wrong');
         if (!opt.correct) {
-          const correctIdx = q.options.findIndex((o) => o.correct);
+          const correctIdx = shuffledOpts.findIndex((o) => o.correct);
           if (correctIdx >= 0) grid.children[correctIdx].classList.add('correct');
         }
         handleAnswer(opt.correct, q);
@@ -1119,7 +1164,7 @@
   function finishStage(timedOut = false) {
     stopTimer();
     const profile = getActiveProfile();
-    const total = session.post.questions.length;
+    const total = session.questions.length;
     const accuracy = Math.round((session.correctCount / total) * 100);
 
     let earnedStars = 0;
@@ -1642,11 +1687,15 @@
       renderMap();
     });
 
-    // Timer toggle for Grade 3-6
-    els.btnToggleTimer.addEventListener('click', () => {
-      timerEnabled = !timerEnabled;
-      renderActiveIsland();
-    });
+    // Difficulty selector (Easy / Normal / Hard)
+    if (els.difficultyPicker) {
+      els.difficultyPicker.querySelectorAll('.diff-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          difficulty = btn.dataset.diff || 'normal';
+          renderActiveIsland();
+        });
+      });
+    }
 
     // Game navigation
     els.btnExitGame.addEventListener('click', () => {
@@ -1657,7 +1706,7 @@
 
     els.btnNextQuestion.addEventListener('click', () => {
       if (!session) return;
-      if (session.index < session.post.questions.length - 1) {
+      if (session.index < session.questions.length - 1) {
         session.index += 1;
         renderQuestion();
       } else {
@@ -1676,7 +1725,7 @@
       if (session && !els.gameView.hidden) {
         // Only return to map if replay wasn't clicked immediately
         const stillInSameFinishedStage =
-          session.index === session.post.questions.length - 1 && session.answered;
+          session.index === session.questions.length - 1 && session.answered;
         if (stillInSameFinishedStage) {
           session = null;
           renderMap();

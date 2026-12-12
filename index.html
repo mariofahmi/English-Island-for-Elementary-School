@@ -119,11 +119,14 @@
               <strong class="progress-value" id="island-stars">⭐ 0 / 9</strong>
             </div>
 
-            <div class="timer-toggle-wrap" id="timer-toggle-wrap" hidden>
-              <button type="button" class="toggle-btn" id="btn-toggle-timer" aria-pressed="false">
-                <span aria-hidden="true">⏱️</span>
-                <span id="timer-toggle-text">Mode Santai (Tanpa Timer)</span>
-              </button>
+            <div class="difficulty-wrap">
+              <span class="difficulty-label">Level Soal:</span>
+              <div class="difficulty-picker" id="difficulty-picker" role="group" aria-label="Pilih level kesulitan">
+                <button type="button" class="diff-btn diff-easy" data-diff="easy" aria-pressed="false">🟢 Easy</button>
+                <button type="button" class="diff-btn diff-normal" data-diff="normal" aria-pressed="true">🟡 Normal</button>
+                <button type="button" class="diff-btn diff-hard" data-diff="hard" aria-pressed="false">🔴 Hard</button>
+              </div>
+              <span class="difficulty-hint" id="difficulty-hint">15/15 acak · Seimbang tanpa timer</span>
             </div>
           </div>
         </div>
@@ -146,6 +149,7 @@
           <span class="game-step-text" id="game-step-text">Soal 1 / 5</span>
         </div>
         <div class="game-badges">
+          <span class="difficulty-pill" id="difficulty-pill">🟡 Normal</span>
           <span class="combo-pill" id="combo-pill" hidden>🔥 Kombo x2</span>
           <span class="timer-pill" id="timer-pill" hidden>⏱️ 01:30</span>
         </div>
