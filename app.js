@@ -32,9 +32,16 @@
     currentAvatar: document.getElementById('current-avatar'),
     nameInput: document.getElementById('player-name-input'),
     btnSaveName: document.getElementById('btn-save-name'),
+    profileNameError: document.getElementById('profile-name-error'),
     avatarPicker: document.querySelector('.avatar-picker'),
     profileSwitcherWrap: document.getElementById('profile-switcher-wrap'),
     profileSelect: document.getElementById('profile-select'),
+
+    nameGateDialog: document.getElementById('name-gate-dialog'),
+    nameGateForm: document.getElementById('name-gate-form'),
+    gateNameInput: document.getElementById('gate-name-input'),
+    gateNameError: document.getElementById('gate-name-error'),
+    gateAvatarPicker: document.getElementById('gate-avatar-picker'),
 
     mapView: document.getElementById('map-view'),
     islandTabs: document.getElementById('island-tabs'),
@@ -147,6 +154,46 @@
 
   function getActiveProfile() {
     return store.profiles.find((p) => p.id === store.activeProfileId) || store.profiles[0];
+  }
+
+  function hasValidPlayerName(profile) {
+    if (!profile || !profile.name) return false;
+    const trimmed = profile.name.trim();
+    return trimmed.length >= 2 && trimmed.toLowerCase() !== 'penjelajah';
+  }
+
+  function renderGateAvatars() {
+    const profile = getActiveProfile();
+    if (!els.gateAvatarPicker) return;
+    els.gateAvatarPicker.innerHTML = '';
+    window.AVATARS.forEach((av) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'avatar-opt';
+      btn.textContent = av.emoji;
+      btn.setAttribute('aria-label', 'Pilih avatar ' + av.label);
+      btn.setAttribute('aria-pressed', String(profile.avatar === av.emoji));
+      btn.addEventListener('click', () => {
+        profile.avatar = av.emoji;
+        saveStore();
+        renderGateAvatars();
+        renderProfile();
+      });
+      els.gateAvatarPicker.appendChild(btn);
+    });
+  }
+
+  function openNameGate(message) {
+    const profile = getActiveProfile();
+    renderGateAvatars();
+    els.gateNameInput.value = hasValidPlayerName(profile) ? profile.name : '';
+    els.gateNameInput.classList.remove('is-invalid');
+    els.gateNameInput.removeAttribute('aria-invalid');
+    els.gateNameError.textContent = message || '';
+    if (!els.nameGateDialog.open) {
+      els.nameGateDialog.showModal();
+    }
+    els.gateNameInput.focus();
   }
 
   function getTotalStars(profile) {
@@ -419,6 +466,12 @@
   // GAME ENGINE (6 INTERACTIVE MECHANICS)
   // =========================================================================
   function startStage(island, post) {
+    const profile = getActiveProfile();
+    if (!hasValidPlayerName(profile)) {
+      openNameGate('Silakan tulis namamu dulu ya (minimal 2 huruf) sebelum mulai bermain!');
+      return;
+    }
+
     stopTimer();
     session = {
       island,
@@ -1420,13 +1473,61 @@
       }
     });
 
+    // Mandatory Name Gate modal submission & Esc guard
+    if (els.nameGateDialog) {
+      els.nameGateDialog.addEventListener('cancel', (e) => {
+        if (!hasValidPlayerName(getActiveProfile())) {
+          e.preventDefault();
+          els.gateNameError.textContent = 'Nama wajib diisi dulu ya sebelum menutup kotak ini!';
+          els.gateNameInput.classList.add('is-invalid');
+          els.gateNameInput.setAttribute('aria-invalid', 'true');
+          els.gateNameInput.focus();
+        }
+      });
+
+      els.nameGateForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = els.gateNameInput.value.trim();
+        if (val.length < 2 || val.toLowerCase() === 'penjelajah') {
+          els.gateNameError.textContent = 'Tulis nama panggilan atau nama lengkapmu (minimal 2 huruf).';
+          els.gateNameInput.classList.add('is-invalid');
+          els.gateNameInput.setAttribute('aria-invalid', 'true');
+          els.gateNameInput.focus();
+          return;
+        }
+        const profile = getActiveProfile();
+        profile.name = val;
+        saveStore();
+        els.gateNameError.textContent = '';
+        els.gateNameInput.classList.remove('is-invalid');
+        els.gateNameInput.removeAttribute('aria-invalid');
+        els.nameGateDialog.close();
+        renderMap();
+      });
+    }
+
     // Save player name
     const saveNameAction = () => {
       const val = els.nameInput.value.trim();
-      if (!val) return;
+      if (val.length < 2 || val.toLowerCase() === 'penjelajah') {
+        els.nameInput.classList.add('is-invalid');
+        els.nameInput.setAttribute('aria-invalid', 'true');
+        if (els.profileNameError) {
+          els.profileNameError.hidden = false;
+          els.profileNameError.textContent = 'Nama wajib diisi (minimal 2 huruf).';
+        }
+        els.nameInput.focus();
+        return;
+      }
       const profile = getActiveProfile();
       profile.name = val;
       saveStore();
+      els.nameInput.classList.remove('is-invalid');
+      els.nameInput.removeAttribute('aria-invalid');
+      if (els.profileNameError) {
+        els.profileNameError.hidden = true;
+        els.profileNameError.textContent = '';
+      }
       renderProfile();
       els.btnSaveName.textContent = 'Tersimpan ✓';
       setTimeout(() => (els.btnSaveName.textContent = 'Simpan'), 1200);
@@ -1561,4 +1662,9 @@
 
   initEvents();
   renderMap();
+
+  // Wajib isi nama saat pertama kali masuk jika belum ada nama valid
+  if (!hasValidPlayerName(getActiveProfile())) {
+    openNameGate('');
+  }
 })();

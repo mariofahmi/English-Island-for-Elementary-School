@@ -66,18 +66,20 @@
           <span id="current-avatar" aria-hidden="true">🧭</span>
         </button>
         <div class="profile-form-wrap">
-          <label for="player-name-input" class="profile-label">Halo! Tulis namamu:</label>
+          <label for="player-name-input" class="profile-label">Halo! Tulis namamu <span class="req-badge">(Wajib)</span>:</label>
           <div class="profile-input-row">
             <input
               id="player-name-input"
               type="text"
               class="name-input"
-              placeholder="Contoh: Bintang"
+              placeholder="Tulis namamu di sini..."
               autocomplete="given-name"
               maxlength="24"
+              required
             >
             <button type="button" class="btn btn-primary btn-sm" id="btn-save-name">Simpan</button>
           </div>
+          <p id="profile-name-error" class="field-error" role="alert" hidden></p>
         </div>
       </div>
 
@@ -180,6 +182,40 @@
   <!-- =================================================================== -->
   <!-- NATIVE MODAL DIALOGS (closedby="any" + JS fallback)                 -->
   <!-- =================================================================== -->
+
+  <!-- 0. MANDATORY NAME GATE DIALOG -->
+  <dialog id="name-gate-dialog" class="modal-dialog" closedby="none" aria-labelledby="name-gate-title">
+    <div class="modal-inner gate-inner">
+      <img src="logo-mfs.png" alt="Logo MFS" class="gate-logo">
+      <h1 id="name-gate-title" class="modal-title">👋 Halo, Penjelajah!</h1>
+      <p class="modal-lead">Tulis namamu dan pilih avatarmu dulu ya sebelum mulai bermain di <strong>English Island</strong>.</p>
+
+      <form id="name-gate-form" class="gate-form" novalidate>
+        <div class="gate-field">
+          <label for="gate-name-input" class="gate-label">Nama Siswa <span class="req-badge">*Wajib</span></label>
+          <input
+            id="gate-name-input"
+            type="text"
+            class="name-input gate-input"
+            placeholder="Contoh: Bintang / Siti"
+            autocomplete="given-name"
+            maxlength="24"
+            aria-describedby="gate-name-error"
+            required
+            autofocus
+          >
+          <p id="gate-name-error" class="field-error" role="alert" aria-live="assertive"></p>
+        </div>
+
+        <div class="gate-field">
+          <span class="gate-label">Pilih Avatarmu:</span>
+          <div class="avatar-picker gate-avatar-picker" id="gate-avatar-picker" role="group" aria-label="Pilih Avatar"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary gate-submit-btn">🚀 Mulai Petualangan!</button>
+      </form>
+    </div>
+  </dialog>
 
   <!-- 1. STAGE RESULT DIALOG -->
   <dialog id="result-dialog" class="modal-dialog" closedby="any" aria-labelledby="result-title">
