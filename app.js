@@ -13,6 +13,7 @@
   let activeIslandId = window.ISLANDS[0].id;
   let soundEnabled = true;
   let difficulty = 'normal'; // 'easy' | 'normal' | 'hard'
+  let sessionNameConfirmed = false;
   let audioCtx = null;
 
   // Active game session state
@@ -161,9 +162,35 @@
   }
 
   function hasValidPlayerName(profile) {
+    if (!sessionNameConfirmed) return false;
     if (!profile || !profile.name) return false;
     const trimmed = profile.name.trim();
     return trimmed.length >= 2 && trimmed.toLowerCase() !== 'penjelajah';
+  }
+
+  function activateOrCreateProfileByName(nameStr, avatarEmoji) {
+    const clean = nameStr.trim();
+    const existing = store.profiles.find(
+      (p) => p.name && p.name.trim().toLowerCase() === clean.toLowerCase()
+    );
+    if (existing) {
+      if (avatarEmoji) existing.avatar = avatarEmoji;
+      store.activeProfileId = existing.id;
+    } else {
+      const active = getActiveProfile();
+      // If active profile is still the unused default placeholder, reuse it
+      if (active && active.name === 'Penjelajah' && getTotalStars(active) === 0) {
+        active.name = clean;
+        if (avatarEmoji) active.avatar = avatarEmoji;
+        store.activeProfileId = active.id;
+      } else {
+        const created = createProfile(clean, avatarEmoji || window.AVATARS[0].emoji);
+        store.profiles.push(created);
+        store.activeProfileId = created.id;
+      }
+    }
+    sessionNameConfirmed = true;
+    saveStore();
   }
 
   function renderGateAvatars() {
@@ -188,9 +215,8 @@
   }
 
   function openNameGate(message) {
-    const profile = getActiveProfile();
     renderGateAvatars();
-    els.gateNameInput.value = hasValidPlayerName(profile) ? profile.name : '';
+    els.gateNameInput.value = '';
     els.gateNameInput.classList.remove('is-invalid');
     els.gateNameInput.removeAttribute('aria-invalid');
     els.gateNameError.textContent = message || '';
@@ -305,8 +331,8 @@
   function renderProfile() {
     const profile = getActiveProfile();
     els.currentAvatar.textContent = profile.avatar;
-    els.nameInput.value = profile.name === 'Penjelajah' ? '' : profile.name;
-    els.globalStars.textContent = getTotalStars(profile);
+    els.nameInput.value = sessionNameConfirmed && profile.name !== 'Penjelajah' ? profile.name : '';
+    els.globalStars.textContent = sessionNameConfirmed ? getTotalStars(profile) : 0;
     if (els.globalStarsMax) els.globalStarsMax.textContent = `/ ${getMaxTotalStars()}`;
 
     // Avatar picker buttons
@@ -2256,9 +2282,8 @@
           els.gateNameInput.focus();
           return;
         }
-        const profile = getActiveProfile();
-        profile.name = val;
-        saveStore();
+        const activeAvatar = getActiveProfile().avatar;
+        activateOrCreateProfileByName(val, activeAvatar);
         els.gateNameError.textContent = '';
         els.gateNameInput.classList.remove('is-invalid');
         els.gateNameInput.removeAttribute('aria-invalid');
@@ -2280,16 +2305,15 @@
         els.nameInput.focus();
         return;
       }
-      const profile = getActiveProfile();
-      profile.name = val;
-      saveStore();
+      const activeAvatar = getActiveProfile().avatar;
+      activateOrCreateProfileByName(val, activeAvatar);
       els.nameInput.classList.remove('is-invalid');
       els.nameInput.removeAttribute('aria-invalid');
       if (els.profileNameError) {
         els.profileNameError.hidden = true;
         els.profileNameError.textContent = '';
       }
-      renderProfile();
+      renderMap();
       els.btnSaveName.textContent = 'Tersimpan ✓';
       setTimeout(() => (els.btnSaveName.textContent = 'Simpan'), 1200);
     };
