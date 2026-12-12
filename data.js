@@ -1,5 +1,7 @@
 // English Island Adventure (SD Kelas 1-6)
-// Kurikulum 6 Pulau x 3 Pos = 18 Pos (54 Bintang)
+// Struktur Kurikulum Lengkap Bahasa Inggris SD Kelas 1–6 + Pulau Juara (100 Soal)
+// 6 Pulau Kelas (masing-masing 20 soal = 7 + 7 + 6) + 1 Pulau Juara (5 pos x 20 soal = 100 soal)
+// Total: 7 Pulau · 23 Pos · 69 Bintang · 220 Soal Interaktif
 
 window.AVATARS = [
   { id: 'explorer', emoji: '🧭', label: 'Penjelajah' },
@@ -12,12 +14,12 @@ window.AVATARS = [
 
 window.ISLANDS = [
   // =========================================================================
-  // KELAS 1 (FASE A) - PULAU MENTARI
+  // KELAS 1 — FOUNDATIONAL ENGLISH (PULAU MENTARI · 20 SOAL)
   // =========================================================================
   {
     id: 'mentari',
     grade: 1,
-    phase: 'Fase A',
+    phase: 'Foundational English',
     name: 'Pulau Mentari',
     icon: '☀️',
     badgeName: 'Stempel Mentari',
@@ -32,370 +34,137 @@ window.ISLANDS = [
       soft: '#fef3c7',
       border: '#fde68a'
     },
-    description: 'Belajar kosakata dasar sehari-hari dengan gambar dan suara!',
+    description: 'Mengenal bunyi huruf (phonics), warna, bentuk, angka 1–20, sapaan, dan bahasa kelas!',
     posts: [
       {
         id: 'k1-p1',
         number: 1,
-        title: 'Keluarga',
-        enTitle: 'Family',
-        icon: '👨‍👩‍👧‍👦',
+        title: 'Alphabet, Phonics & Numbers',
+        enTitle: 'Alphabet A–Z & Numbers 1–20',
+        icon: '🔤',
         vocab: [
-          { en: 'Mother', id: 'Ibu', emoji: '👩', example: 'This is my mother.' },
-          { en: 'Father', id: 'Ayah', emoji: '👨', example: 'This is my father.' },
-          { en: 'Sister', id: 'Saudara perempuan', emoji: '👧', example: 'I have a sister.' },
-          { en: 'Brother', id: 'Saudara laki-laki', emoji: '👦', example: 'He is my brother.' },
-          { en: 'Baby', id: 'Bayi', emoji: '👶', example: 'The baby is cute.' }
+          { en: 'Apple (A)', id: 'Apel — bunyi huruf A', emoji: '🍎', example: 'A is for Apple.' },
+          { en: 'Ball (B)', id: 'Bola — bunyi huruf B', emoji: '⚽', example: 'B is for Ball.' },
+          { en: 'Sun (S)', id: 'Matahari — bunyi huruf S', emoji: '☀️', example: 'S is for Sun.' },
+          { en: 'Ten', id: 'Sepuluh (10)', emoji: '🔟', example: 'I have ten fingers.' },
+          { en: 'Fifteen', id: 'Lima belas (15)', emoji: '🔢', example: 'Count to fifteen!' }
         ],
         questions: [
           {
             type: 'listen-tap',
-            prompt: 'Dengarkan suaranya, lalu pilih gambar yang tepat!',
-            audioText: 'Mother',
-            displayWord: 'Mother',
+            prompt: 'Dengarkan bunyi awal (phonics) huruf A! Pilih gambar yang berawalan huruf A:',
+            audioText: 'A is for Apple',
+            displayWord: 'A — Apple',
             options: [
-              { label: 'Ibu', emoji: '👩', correct: true },
-              { label: 'Ayah', emoji: '👨', correct: false },
-              { label: 'Bayi', emoji: '👶', correct: false },
-              { label: 'Kakek', emoji: '👴', correct: false }
+              { label: 'Apple', emoji: '🍎', correct: true },
+              { label: 'Ball', emoji: '⚽', correct: false },
+              { label: 'Cat', emoji: '🐱', correct: false },
+              { label: 'Sun', emoji: '☀️', correct: false }
             ],
-            hint: 'Mother artinya Ibu.',
-            explanation: 'Mother = Ibu.'
+            hint: 'Apple diawali bunyi huruf A.',
+            explanation: 'A is for Apple (Apel).'
           },
           {
             type: 'listen-tap',
-            prompt: 'Dengarkan dan pilih gambar yang sesuai!',
-            audioText: 'Father',
-            displayWord: 'Father',
+            prompt: 'Dengarkan bunyi awal huruf B! Manakah yang berawalan huruf B?',
+            audioText: 'B is for Ball',
+            displayWord: 'B — Ball',
             options: [
-              { label: 'Nenek', emoji: '👵', correct: false },
-              { label: 'Ayah', emoji: '👨', correct: true },
-              { label: 'Kakak Perempuan', emoji: '👧', correct: false },
-              { label: 'Bayi', emoji: '👶', correct: false }
+              { label: 'Sun', emoji: '☀️', correct: false },
+              { label: 'Ball', emoji: '⚽', correct: true },
+              { label: 'Apple', emoji: '🍎', correct: false },
+              { label: 'Fish', emoji: '🐟', correct: false }
             ],
-            hint: 'Father artinya Ayah.',
-            explanation: 'Father = Ayah.'
+            hint: 'Ball (bola) diawali huruf B.',
+            explanation: 'B is for Ball (Bola).'
+          },
+          {
+            type: 'listen-tap',
+            prompt: 'Dengarkan angkanya! Angka berapakah "Twelve"?',
+            audioText: 'Twelve',
+            displayWord: 'Twelve',
+            options: [
+              { label: '10', emoji: '🔟', correct: false },
+              { label: '12', emoji: '1️⃣2️⃣', correct: true },
+              { label: '15', emoji: '1️⃣5️⃣', correct: false },
+              { label: '20', emoji: '2️⃣0️⃣', correct: false }
+            ],
+            hint: 'Setelah eleven (11) adalah twelve (12).',
+            explanation: 'Twelve = 12 (Dua belas).'
           },
           {
             type: 'match-pair',
-            prompt: 'Pasangkan kata bahasa Inggris dengan artinya!',
+            prompt: 'Pasangkan angka bahasa Inggris dengan bilangannya!',
             pairs: [
-              { left: 'Mother', leftAudio: 'Mother', right: '👩 Ibu' },
-              { left: 'Father', leftAudio: 'Father', right: '👨 Ayah' },
-              { left: 'Baby', leftAudio: 'Baby', right: '👶 Bayi' }
+              { left: 'Seven', leftAudio: 'Seven', right: '7️⃣ Tujuh' },
+              { left: 'Ten', leftAudio: 'Ten', right: '🔟 Sepuluh' },
+              { left: 'Twenty', leftAudio: 'Twenty', right: '2️⃣0️⃣ Dua puluh' }
             ],
-            hint: 'Ketuk kata bahasa Inggris dulu, lalu ketuk pasangan gambarnya.',
-            explanation: 'Hebat! Mother (Ibu), Father (Ayah), Baby (Bayi).'
+            hint: 'Ketuk kata bahasa Inggris dulu, lalu pilih angkanya.',
+            explanation: 'Seven (7), Ten (10), Twenty (20).'
           },
           {
             type: 'spell-fill',
-            prompt: 'Lengkapi huruf yang hilang untuk kata "Bayi"!',
-            emoji: '👶',
-            meaning: 'Bayi',
-            word: 'BABY',
-            masked: ['B', '_', 'B', 'Y'],
-            missingIndex: 1,
-            answer: 'A',
-            choices: ['A', 'E', 'I', 'O'],
-            audioText: 'Baby',
-            hint: 'Huruf setelah B adalah A.',
-            explanation: 'B-A-B-Y = Baby (Bayi).'
+            prompt: 'Lengkapi huruf yang hilang untuk kata "Matahari" (awalan S)!',
+            emoji: '☀️',
+            meaning: 'Matahari',
+            word: 'SUN',
+            masked: ['_', 'U', 'N'],
+            missingIndex: 0,
+            answer: 'S',
+            choices: ['S', 'B', 'M', 'T'],
+            audioText: 'Sun',
+            hint: 'Sun dimulai dengan huruf S.',
+            explanation: 'S-U-N = Sun (Matahari).'
           },
           {
             type: 'listen-tap',
-            prompt: 'Siapa yang disebut "Sister"?',
-            audioText: 'Sister',
-            displayWord: 'Sister',
+            prompt: 'Angka berapakah "Fifteen"?',
+            audioText: 'Fifteen',
+            displayWord: 'Fifteen',
             options: [
-              { label: 'Saudara laki-laki', emoji: '👦', correct: false },
-              { label: 'Saudara perempuan', emoji: '👧', correct: true },
-              { label: 'Ayah', emoji: '👨', correct: false },
-              { label: 'Ibu', emoji: '👩', correct: false }
+              { label: '5', emoji: '5️⃣', correct: false },
+              { label: '14', emoji: '1️⃣4️⃣', correct: false },
+              { label: '15', emoji: '1️⃣5️⃣', correct: true },
+              { label: '19', emoji: '1️⃣9️⃣', correct: false }
             ],
-            hint: 'Sister adalah saudara perempuan.',
-            explanation: 'Sister = Saudara perempuan.'
-          },
-          {
-            type: 'listen-tap',
-            prompt: 'Pilih gambar yang disebut "Brother"!',
-            audioText: 'Brother',
-            displayWord: 'Brother',
-            options: [
-              { label: 'Saudara laki-laki', emoji: '👦', correct: true },
-              { label: 'Saudara perempuan', emoji: '👧', correct: false },
-              { label: 'Ibu', emoji: '👩', correct: false },
-              { label: 'Bayi', emoji: '👶', correct: false }
-            ],
-            hint: 'Brother adalah saudara laki-laki.',
-            explanation: 'Brother = Saudara laki-laki.'
+            hint: 'Fifteen = 15.',
+            explanation: 'Fifteen = 15 (Lima belas).'
           },
           {
             type: 'spell-fill',
-            prompt: 'Lengkapi huruf yang hilang untuk panggilan "Ibu"!',
-            emoji: '👩',
-            meaning: 'Ibu',
-            word: 'MOM',
-            masked: ['M', '_', 'M'],
+            prompt: 'Lengkapi huruf vokal untuk angka "Sepuluh"!',
+            emoji: '🔟',
+            meaning: 'Sepuluh',
+            word: 'TEN',
+            masked: ['T', '_', 'N'],
             missingIndex: 1,
-            answer: 'O',
-            choices: ['O', 'A', 'I', 'U'],
-            audioText: 'Mom',
-            hint: 'M - O - M.',
-            explanation: 'M-O-M = Mom (Ibu).'
+            answer: 'E',
+            choices: ['E', 'A', 'I', 'O'],
+            audioText: 'Ten',
+            hint: 'T - E - N.',
+            explanation: 'T-E-N = Ten (10).'
           }
         ]
       },
       {
         id: 'k1-p2',
         number: 2,
-        title: 'Alat Sekolah',
-        enTitle: 'School Supplies',
-        icon: '🎒',
-        vocab: [
-          { en: 'Book', id: 'Buku', emoji: '📘', example: 'Open your book.' },
-          { en: 'Pencil', id: 'Pensil', emoji: '✏️', example: 'This is a pencil.' },
-          { en: 'Bag', id: 'Tas', emoji: '🎒', example: 'My bag is blue.' },
-          { en: 'Ruler', id: 'Penggaris', emoji: '📏', example: 'I have a ruler.' },
-          { en: 'Eraser', id: 'Penghapus', emoji: '🧽', example: 'Use an eraser.' }
-        ],
-        questions: [
-          {
-            type: 'listen-tap',
-            prompt: 'Dengarkan dan pilih alat sekolah yang benar!',
-            audioText: 'Book',
-            displayWord: 'Book',
-            options: [
-              { label: 'Buku', emoji: '📘', correct: true },
-              { label: 'Pensil', emoji: '✏️', correct: false },
-              { label: 'Tas', emoji: '🎒', correct: false },
-              { label: 'Penggaris', emoji: '📏', correct: false }
-            ],
-            hint: 'Book digunakan untuk membaca.',
-            explanation: 'Book = Buku.'
-          },
-          {
-            type: 'listen-tap',
-            prompt: 'Pilih gambar yang sesuai dengan suara!',
-            audioText: 'Pencil',
-            displayWord: 'Pencil',
-            options: [
-              { label: 'Tas', emoji: '🎒', correct: false },
-              { label: 'Penggaris', emoji: '📏', correct: false },
-              { label: 'Pensil', emoji: '✏️', correct: true },
-              { label: 'Buku', emoji: '📘', correct: false }
-            ],
-            hint: 'Pencil dipakai untuk menulis dan menggambar.',
-            explanation: 'Pencil = Pensil.'
-          },
-          {
-            type: 'match-pair',
-            prompt: 'Pasangkan nama alat sekolah dengan gambarnya!',
-            pairs: [
-              { left: 'Bag', leftAudio: 'Bag', right: '🎒 Tas' },
-              { left: 'Book', leftAudio: 'Book', right: '📘 Buku' },
-              { left: 'Ruler', leftAudio: 'Ruler', right: '📏 Penggaris' }
-            ],
-            hint: 'Klik tombol suara jika ingin mendengar pelafalannya.',
-            explanation: 'Bag (Tas), Book (Buku), Ruler (Penggaris).'
-          },
-          {
-            type: 'spell-fill',
-            prompt: 'Lengkapi huruf yang hilang untuk kata "Tas"!',
-            emoji: '🎒',
-            meaning: 'Tas',
-            word: 'BAG',
-            masked: ['B', '_', 'G'],
-            missingIndex: 1,
-            answer: 'A',
-            choices: ['A', 'O', 'U', 'E'],
-            audioText: 'Bag',
-            hint: 'B - A - G.',
-            explanation: 'B-A-G = Bag (Tas).'
-          },
-          {
-            type: 'spell-fill',
-            prompt: 'Lengkapi huruf yang hilang untuk kata "Buku"!',
-            emoji: '📘',
-            meaning: 'Buku',
-            word: 'BOOK',
-            masked: ['B', 'O', '_', 'K'],
-            missingIndex: 2,
-            answer: 'O',
-            choices: ['O', 'A', 'I', 'U'],
-            audioText: 'Book',
-            hint: 'Ada dua huruf O di kata Book.',
-            explanation: 'B-O-O-K = Book (Buku).'
-          },
-          {
-            type: 'listen-tap',
-            prompt: 'Manakah alat sekolah yang disebut "Eraser"?',
-            audioText: 'Eraser',
-            displayWord: 'Eraser',
-            options: [
-              { label: 'Penghapus', emoji: '🧽', correct: true },
-              { label: 'Pensil', emoji: '✏️', correct: false },
-              { label: 'Tas', emoji: '🎒', correct: false },
-              { label: 'Buku', emoji: '📘', correct: false }
-            ],
-            hint: 'Eraser dipakai untuk menghapus tulisan pensil.',
-            explanation: 'Eraser = Penghapus.'
-          },
-          {
-            type: 'listen-tap',
-            prompt: 'Dengarkan dan pilih gambar "Ruler"!',
-            audioText: 'Ruler',
-            displayWord: 'Ruler',
-            options: [
-              { label: 'Buku', emoji: '📘', correct: false },
-              { label: 'Penggaris', emoji: '📏', correct: true },
-              { label: 'Tas', emoji: '🎒', correct: false },
-              { label: 'Penghapus', emoji: '🧽', correct: false }
-            ],
-            hint: 'Ruler digunakan untuk membuat garis lurus.',
-            explanation: 'Ruler = Penggaris.'
-          }
-        ]
-      },
-      {
-        id: 'k1-p3',
-        number: 3,
-        title: 'Bagian Tubuh',
-        enTitle: 'Body Parts',
-        icon: '🖐️',
-        vocab: [
-          { en: 'Eye', id: 'Mata', emoji: '👁️', example: 'I have two eyes.' },
-          { en: 'Nose', id: 'Hidung', emoji: '👃', example: 'Touch your nose.' },
-          { en: 'Ear', id: 'Telinga', emoji: '👂', example: 'I listen with my ears.' },
-          { en: 'Hand', id: 'Tangan', emoji: '✋', example: 'Raise your hand.' },
-          { en: 'Mouth', id: 'Mulut', emoji: '👄', example: 'Open your mouth.' }
-        ],
-        questions: [
-          {
-            type: 'listen-tap',
-            prompt: 'Dengarkan dan pilih bagian tubuh yang tepat!',
-            audioText: 'Eye',
-            displayWord: 'Eye',
-            options: [
-              { label: 'Mata', emoji: '👁️', correct: true },
-              { label: 'Hidung', emoji: '👃', correct: false },
-              { label: 'Telinga', emoji: '👂', correct: false },
-              { label: 'Tangan', emoji: '✋', correct: false }
-            ],
-            hint: 'Eye digunakan untuk melihat.',
-            explanation: 'Eye = Mata.'
-          },
-          {
-            type: 'listen-tap',
-            prompt: 'Manakah yang disebut "Hand"?',
-            audioText: 'Hand',
-            displayWord: 'Hand',
-            options: [
-              { label: 'Mulut', emoji: '👄', correct: false },
-              { label: 'Telinga', emoji: '👂', correct: false },
-              { label: 'Tangan', emoji: '✋', correct: true },
-              { label: 'Hidung', emoji: '👃', correct: false }
-            ],
-            hint: 'Hand artinya Tangan.',
-            explanation: 'Hand = Tangan.'
-          },
-          {
-            type: 'match-pair',
-            prompt: 'Cocokkan bagian tubuh berikut!',
-            pairs: [
-              { left: 'Nose', leftAudio: 'Nose', right: '👃 Hidung' },
-              { left: 'Ear', leftAudio: 'Ear', right: '👂 Telinga' },
-              { left: 'Mouth', leftAudio: 'Mouth', right: '👄 Mulut' }
-            ],
-            hint: 'Nose = Hidung, Ear = Telinga, Mouth = Mulut.',
-            explanation: 'Keren! Kamu sudah hafal bagian tubuh.'
-          },
-          {
-            type: 'spell-fill',
-            prompt: 'Lengkapi huruf untuk kata "Telinga"!',
-            emoji: '👂',
-            meaning: 'Telinga',
-            word: 'EAR',
-            masked: ['E', '_', 'R'],
-            missingIndex: 1,
-            answer: 'A',
-            choices: ['A', 'O', 'U', 'I'],
-            audioText: 'Ear',
-            hint: 'E - A - R.',
-            explanation: 'E-A-R = Ear (Telinga).'
-          },
-          {
-            type: 'spell-fill',
-            prompt: 'Lengkapi huruf untuk kata "Hidung"!',
-            emoji: '👃',
-            meaning: 'Hidung',
-            word: 'NOSE',
-            masked: ['N', '_', 'S', 'E'],
-            missingIndex: 1,
-            answer: 'O',
-            choices: ['O', 'A', 'E', 'U'],
-            audioText: 'Nose',
-            hint: 'N - O - S - E.',
-            explanation: 'N-O-S-E = Nose (Hidung).'
-          },
-          {
-            type: 'listen-tap',
-            prompt: 'Pilih bagian tubuh yang disebut "Mouth"!',
-            audioText: 'Mouth',
-            displayWord: 'Mouth',
-            options: [
-              { label: 'Mata', emoji: '👁️', correct: false },
-              { label: 'Hidung', emoji: '👃', correct: false },
-              { label: 'Mulut', emoji: '👄', correct: true },
-              { label: 'Tangan', emoji: '✋', correct: false }
-            ],
-            hint: 'Mouth digunakan untuk makan dan berbicara.',
-            explanation: 'Mouth = Mulut.'
-          }
-        ]
-      }
-    ]
-  },
-
-  // =========================================================================
-  // KELAS 2 (FASE A) - PULAU PELANGI
-  // =========================================================================
-  {
-    id: 'pelangi',
-    grade: 2,
-    phase: 'Fase A',
-    name: 'Pulau Pelangi',
-    icon: '🌈',
-    badgeName: 'Stempel Pelangi',
-    badgeIcon: '🎨',
-    modeLabel: 'Santai: tanpa timer',
-    allowTimer: false,
-    timerSeconds: 0,
-    theme: {
-      accent: '#ec4899',
-      accentDark: '#db2777',
-      bg: '#fdf2f8',
-      soft: '#fce7f3',
-      border: '#fbcfe8'
-    },
-    description: 'Kenali warna, angka, hewan, buah, dan ungkapan perasaan!',
-    posts: [
-      {
-        id: 'k2-p1',
-        number: 1,
-        title: 'Warna & Angka',
-        enTitle: 'Colors & Numbers',
+        title: 'Colors & Shapes',
+        enTitle: 'Colors & Basic Shapes',
         icon: '🎨',
         vocab: [
-          { en: 'Red', id: 'Merah', emoji: '🔴', example: 'The apple is red.' },
+          { en: 'Red', id: 'Merah', emoji: '🔴', example: 'The ball is red.' },
           { en: 'Blue', id: 'Biru', emoji: '🔵', example: 'The sky is blue.' },
           { en: 'Yellow', id: 'Kuning', emoji: '🟡', example: 'The sun is yellow.' },
-          { en: 'Seven', id: 'Tujuh (7)', emoji: '7️⃣', example: 'I am seven years old.' },
-          { en: 'Twelve', id: 'Dua belas (12)', emoji: '🔢', example: 'There are twelve stars.' }
+          { en: 'Circle', id: 'Lingkaran', emoji: '⭕', example: 'A clock is a circle.' },
+          { en: 'Square', id: 'Persegi', emoji: '🟦', example: 'A box has a square side.' },
+          { en: 'Triangle', id: 'Segitiga', emoji: '🔺', example: 'A roof looks like a triangle.' }
         ],
         questions: [
           {
             type: 'listen-tap',
-            prompt: 'Pilih warna yang sesuai dengan suara!',
+            prompt: 'Dengarkan dan pilih warna yang benar!',
             audioText: 'Yellow',
             displayWord: 'Yellow',
             options: [
@@ -404,22 +173,22 @@ window.ISLANDS = [
               { label: 'Biru', emoji: '🔵', correct: false },
               { label: 'Hijau', emoji: '🟢', correct: false }
             ],
-            hint: 'Yellow adalah warna matahari dan pisang.',
+            hint: 'Yellow adalah warna matahari.',
             explanation: 'Yellow = Kuning.'
           },
           {
             type: 'listen-tap',
-            prompt: 'Angka berapakah "Twelve"?',
-            audioText: 'Twelve',
-            displayWord: 'Twelve',
+            prompt: 'Pilih bentuk yang disebut "Circle"!',
+            audioText: 'Circle',
+            displayWord: 'Circle',
             options: [
-              { label: '10', emoji: '🔟', correct: false },
-              { label: '11', emoji: '1️⃣1️⃣', correct: false },
-              { label: '12', emoji: '1️⃣2️⃣', correct: true },
-              { label: '20', emoji: '2️⃣0️⃣', correct: false }
+              { label: 'Lingkaran', emoji: '⭕', correct: true },
+              { label: 'Persegi', emoji: '🟦', correct: false },
+              { label: 'Segitiga', emoji: '🔺', correct: false },
+              { label: 'Bintang', emoji: '⭐', correct: false }
             ],
-            hint: 'Setelah eleven (11) adalah twelve.',
-            explanation: 'Twelve = 12 (Dua belas).'
+            hint: 'Circle berbentuk bulat seperti roda.',
+            explanation: 'Circle = Lingkaran.'
           },
           {
             type: 'match-pair',
@@ -429,47 +198,33 @@ window.ISLANDS = [
               { left: 'Blue', leftAudio: 'Blue', right: '🔵 Biru' },
               { left: 'Green', leftAudio: 'Green', right: '🟢 Hijau' }
             ],
-            hint: 'Red = Merah, Blue = Biru, Green = Hijau.',
-            explanation: 'Bagus sekali!'
-          },
-          {
-            type: 'spell-fill',
-            prompt: 'Lengkapi huruf untuk warna "Biru"!',
-            emoji: '🔵',
-            meaning: 'Biru',
-            word: 'BLUE',
-            masked: ['B', 'L', '_', 'E'],
-            missingIndex: 2,
-            answer: 'U',
-            choices: ['U', 'A', 'I', 'O'],
-            audioText: 'Blue',
-            hint: 'B - L - U - E.',
-            explanation: 'B-L-U-E = Blue (Biru).'
-          },
-          {
-            type: 'fill-blank',
-            prompt: 'Pilih angka yang tepat untuk melengkapi kalimat!',
-            emoji: '⭐',
-            sentence: 'Five plus two is ___.',
-            audioText: 'Five plus two is seven.',
-            choices: ['six', 'seven', 'eight', 'nine'],
-            answer: 'seven',
-            hint: '5 + 2 = 7. Bahasa Inggris 7 adalah...',
-            explanation: '5 + 2 = 7 (seven).'
+            hint: 'Red (Merah), Blue (Biru), Green (Hijau).',
+            explanation: 'Hebat! Kamu mengenal warna dasar.'
           },
           {
             type: 'listen-tap',
-            prompt: 'Pilih warna yang disebut "Green"!',
-            audioText: 'Green',
-            displayWord: 'Green',
+            prompt: 'Bentuk manakah yang disebut "Triangle"?',
+            audioText: 'Triangle',
+            displayWord: 'Triangle',
             options: [
-              { label: 'Hijau', emoji: '🟢', correct: true },
-              { label: 'Merah', emoji: '🔴', correct: false },
-              { label: 'Kuning', emoji: '🟡', correct: false },
-              { label: 'Biru', emoji: '🔵', correct: false }
+              { label: 'Lingkaran', emoji: '⭕', correct: false },
+              { label: 'Persegi', emoji: '🟦', correct: false },
+              { label: 'Segitiga', emoji: '🔺', correct: true },
+              { label: 'Bintang', emoji: '⭐', correct: false }
             ],
-            hint: 'Green adalah warna daun dan rumput.',
-            explanation: 'Green = Hijau.'
+            hint: 'Tri berarti tiga — bentuk dengan 3 sisi.',
+            explanation: 'Triangle = Segitiga.'
+          },
+          {
+            type: 'match-pair',
+            prompt: 'Pasangkan bentuk (shapes) berikut!',
+            pairs: [
+              { left: 'Circle', leftAudio: 'Circle', right: '⭕ Lingkaran' },
+              { left: 'Square', leftAudio: 'Square', right: '🟦 Persegi' },
+              { left: 'Star', leftAudio: 'Star', right: '⭐ Bintang' }
+            ],
+            hint: 'Square = Persegi, Circle = Lingkaran, Star = Bintang.',
+            explanation: 'Keren! Semua bentuk cocok.'
           },
           {
             type: 'spell-fill',
@@ -484,47 +239,325 @@ window.ISLANDS = [
             audioText: 'Red',
             hint: 'R - E - D.',
             explanation: 'R-E-D = Red (Merah).'
+          },
+          {
+            type: 'spell-fill',
+            prompt: 'Lengkapi huruf untuk warna "Biru"!',
+            emoji: '🔵',
+            meaning: 'Biru',
+            word: 'BLUE',
+            masked: ['B', 'L', '_', 'E'],
+            missingIndex: 2,
+            answer: 'U',
+            choices: ['U', 'A', 'O', 'I'],
+            audioText: 'Blue',
+            hint: 'B - L - U - E.',
+            explanation: 'B-L-U-E = Blue (Biru).'
+          }
+        ]
+      },
+      {
+        id: 'k1-p3',
+        number: 3,
+        title: 'Greetings, Classroom & School Objects',
+        enTitle: 'Greetings & Classroom Language',
+        icon: '🎒',
+        vocab: [
+          { en: 'Hello', id: 'Halo', emoji: '👋', example: 'Hello, my friend!' },
+          { en: 'Goodbye', id: 'Selamat tinggal', emoji: '🙋', example: 'Goodbye, Teacher!' },
+          { en: 'Sit down', id: 'Duduk', emoji: '🪑', example: 'Please sit down.' },
+          { en: 'Stand up', id: 'Berdiri', emoji: '🧍', example: 'Please stand up.' },
+          { en: 'Book', id: 'Buku', emoji: '📘', example: 'Open your book.' },
+          { en: 'Pencil', id: 'Pensil', emoji: '✏️', example: 'This is a pencil.' }
+        ],
+        questions: [
+          {
+            type: 'listen-tap',
+            prompt: 'Guru berkata "Sit down!" Apa yang harus kamu lakukan?',
+            audioText: 'Sit down, please!',
+            displayWord: 'Sit down',
+            options: [
+              { label: 'Duduk', emoji: '🪑', correct: true },
+              { label: 'Berdiri', emoji: '🧍', correct: false },
+              { label: 'Membuka buku', emoji: '📖', correct: false },
+              { label: 'Melambaikan tangan', emoji: '👋', correct: false }
+            ],
+            hint: 'Sit down artinya duduk.',
+            explanation: 'Sit down = Duduk.'
+          },
+          {
+            type: 'listen-tap',
+            prompt: 'Dengarkan instruksi guru: "Stand up!"',
+            audioText: 'Stand up, please!',
+            displayWord: 'Stand up',
+            options: [
+              { label: 'Duduk', emoji: '🪑', correct: false },
+              { label: 'Berdiri', emoji: '🧍', correct: true },
+              { label: 'Tidur', emoji: '😴', correct: false },
+              { label: 'Menulis', emoji: '✏️', correct: false }
+            ],
+            hint: 'Stand up artinya berdiri.',
+            explanation: 'Stand up = Berdiri.'
+          },
+          {
+            type: 'match-pair',
+            prompt: 'Pasangkan benda di sekolah (School Objects)!',
+            pairs: [
+              { left: 'Book', leftAudio: 'Book', right: '📘 Buku' },
+              { left: 'Pencil', leftAudio: 'Pencil', right: '✏️ Pensil' },
+              { left: 'Bag', leftAudio: 'Bag', right: '🎒 Tas' }
+            ],
+            hint: 'Book = Buku, Pencil = Pensil, Bag = Tas.',
+            explanation: 'Hebat! Kamu hafal benda di kelas.'
+          },
+          {
+            type: 'fill-blank',
+            prompt: 'Saat pulang sekolah dan berpisah dengan guru, kita mengucapkan...',
+            emoji: '🙋',
+            sentence: '___, Teacher! See you tomorrow.',
+            audioText: 'Goodbye, Teacher! See you tomorrow.',
+            choices: ['Goodbye', 'Sit down', 'Pencil', 'Circle'],
+            answer: 'Goodbye',
+            hint: 'Ucapan perpisahan = Goodbye.',
+            explanation: 'Goodbye = Selamat tinggal / Sampai jumpa.'
+          },
+          {
+            type: 'spell-fill',
+            prompt: 'Lengkapi huruf untuk kata "Buku"!',
+            emoji: '📘',
+            meaning: 'Buku',
+            word: 'BOOK',
+            masked: ['B', 'O', '_', 'K'],
+            missingIndex: 2,
+            answer: 'O',
+            choices: ['O', 'A', 'E', 'U'],
+            audioText: 'Book',
+            hint: 'B - O - O - K.',
+            explanation: 'B-O-O-K = Book (Buku).'
+          },
+          {
+            type: 'listen-tap',
+            prompt: 'Pilih sapaan saat bertemu teman baru!',
+            audioText: 'Hello!',
+            displayWord: 'Hello',
+            options: [
+              { label: 'Halo (Sapaan)', emoji: '👋', correct: true },
+              { label: 'Penggaris', emoji: '📏', correct: false },
+              { label: 'Penghapus', emoji: '🧽', correct: false },
+              { label: 'Duduk', emoji: '🪑', correct: false }
+            ],
+            hint: 'Hello digunakan untuk menyapa.',
+            explanation: 'Hello = Halo.'
+          }
+        ]
+      }
+    ]
+  },
+
+  // =========================================================================
+  // KELAS 2 — BASIC VOCABULARY & SIMPLE SENTENCES (PULAU PELANGI · 20 SOAL)
+  // =========================================================================
+  {
+    id: 'pelangi',
+    grade: 2,
+    phase: 'Basic Vocabulary & Simple Sentences',
+    name: 'Pulau Pelangi',
+    icon: '🌈',
+    badgeName: 'Stempel Pelangi',
+    badgeIcon: '🎨',
+    modeLabel: 'Santai: tanpa timer',
+    allowTimer: false,
+    timerSeconds: 0,
+    theme: {
+      accent: '#ec4899',
+      accentDark: '#db2777',
+      bg: '#fdf2f8',
+      soft: '#fce7f3',
+      border: '#fbcfe8'
+    },
+    description: 'Kenali keluarga, tubuh, hewan, buah, kata kerja dasar, dan kalimat sederhana!',
+    posts: [
+      {
+        id: 'k2-p1',
+        number: 1,
+        title: 'Family & Body Parts',
+        enTitle: 'Family Members & Body Parts',
+        icon: '👨‍👩‍👧‍👦',
+        vocab: [
+          { en: 'Mother', id: 'Ibu', emoji: '👩', example: 'This is my mother.' },
+          { en: 'Father', id: 'Ayah', emoji: '👨', example: 'My father is kind.' },
+          { en: 'Sister', id: 'Saudara perempuan', emoji: '👧', example: 'I have one sister.' },
+          { en: 'Eye', id: 'Mata', emoji: '👁️', example: 'I have two eyes.' },
+          { en: 'Hand', id: 'Tangan', emoji: '✋', example: 'Wash your hands.' },
+          { en: 'Nose', id: 'Hidung', emoji: '👃', example: 'Touch your nose.' }
+        ],
+        questions: [
+          {
+            type: 'listen-tap',
+            prompt: 'Dengarkan dan pilih anggota keluarga yang tepat!',
+            audioText: 'Mother',
+            displayWord: 'Mother',
+            options: [
+              { label: 'Ibu', emoji: '👩', correct: true },
+              { label: 'Ayah', emoji: '👨', correct: false },
+              { label: 'Saudara laki-laki', emoji: '👦', correct: false },
+              { label: 'Bayi', emoji: '👶', correct: false }
+            ],
+            hint: 'Mother artinya Ibu.',
+            explanation: 'Mother = Ibu.'
+          },
+          {
+            type: 'match-pair',
+            prompt: 'Pasangkan anggota keluarga dengan artinya!',
+            pairs: [
+              { left: 'Father', leftAudio: 'Father', right: '👨 Ayah' },
+              { left: 'Sister', leftAudio: 'Sister', right: '👧 Saudara perempuan' },
+              { left: 'Brother', leftAudio: 'Brother', right: '👦 Saudara laki-laki' }
+            ],
+            hint: 'Father (Ayah), Sister (Saudara perempuan), Brother (Saudara laki-laki).',
+            explanation: 'Benar semua!'
+          },
+          {
+            type: 'listen-tap',
+            prompt: 'Bagian tubuh manakah yang disebut "Eye"?',
+            audioText: 'Eye',
+            displayWord: 'Eye',
+            options: [
+              { label: 'Mata', emoji: '👁️', correct: true },
+              { label: 'Hidung', emoji: '👃', correct: false },
+              { label: 'Telinga', emoji: '👂', correct: false },
+              { label: 'Mulut', emoji: '👄', correct: false }
+            ],
+            hint: 'Eye dipakai untuk melihat.',
+            explanation: 'Eye = Mata.'
+          },
+          {
+            type: 'match-pair',
+            prompt: 'Pasangkan bagian tubuh berikut!',
+            pairs: [
+              { left: 'Nose', leftAudio: 'Nose', right: '👃 Hidung' },
+              { left: 'Ear', leftAudio: 'Ear', right: '👂 Telinga' },
+              { left: 'Hand', leftAudio: 'Hand', right: '✋ Tangan' }
+            ],
+            hint: 'Nose = Hidung, Ear = Telinga, Hand = Tangan.',
+            explanation: 'Hebat! Bagian tubuhmu tepat semua.'
+          },
+          {
+            type: 'word-scramble',
+            prompt: 'Susun kalimat: "Ini adalah ibu saya."',
+            emoji: '👩',
+            target: ['This', 'is', 'my', 'mother'],
+            audioText: 'This is my mother.',
+            hint: 'Mulai dengan "This is..."',
+            explanation: 'This is my mother = Ini adalah ibu saya.'
+          },
+          {
+            type: 'fill-blank',
+            prompt: 'Jawab pertanyaan dasar: "What is this?" (menunjuk hidung 👃)',
+            emoji: '👃',
+            sentence: 'What is this? — This is my ___.',
+            audioText: 'This is my nose.',
+            choices: ['nose', 'book', 'apple', 'cat'],
+            answer: 'nose',
+            hint: 'Bahasa Inggris hidung adalah nose.',
+            explanation: 'This is my nose = Ini hidung saya.'
+          },
+          {
+            type: 'spell-fill',
+            prompt: 'Lengkapi huruf untuk kata "Tangan"!',
+            emoji: '✋',
+            meaning: 'Tangan',
+            word: 'HAND',
+            masked: ['H', '_', 'N', 'D'],
+            missingIndex: 1,
+            answer: 'A',
+            choices: ['A', 'E', 'O', 'U'],
+            audioText: 'Hand',
+            hint: 'H - A - N - D.',
+            explanation: 'H-A-N-D = Hand (Tangan).'
           }
         ]
       },
       {
         id: 'k2-p2',
         number: 2,
-        title: 'Hewan & Buah',
-        enTitle: 'Animals & Fruits',
+        title: 'Animals & Fruits',
+        enTitle: 'Guess the Animal & Fruits',
         icon: '🦁',
         vocab: [
-          { en: 'Cat', id: 'Kucing', emoji: '🐱', example: 'The cat is cute.' },
-          { en: 'Bird', id: 'Burung', emoji: '🐦', example: 'The bird can fly.' },
-          { en: 'Apple', id: 'Apel', emoji: '🍎', example: 'I eat an apple.' },
-          { en: 'Banana', id: 'Pisang', emoji: '🍌', example: 'Monkeys like banana.' },
-          { en: 'Elephant', id: 'Gajah', emoji: '🐘', example: 'The elephant is big.' }
+          { en: 'Elephant', id: 'Gajah', emoji: '🐘', example: 'An elephant is big.' },
+          { en: 'Cat', id: 'Kucing', emoji: '🐱', example: 'The cat says meow.' },
+          { en: 'Bird', id: 'Burung', emoji: '🐦', example: 'A bird can fly.' },
+          { en: 'Banana', id: 'Pisang', emoji: '🍌', example: 'Monkeys eat bananas.' },
+          { en: 'Watermelon', id: 'Semangka', emoji: '🍉', example: 'Watermelon is sweet.' }
         ],
         questions: [
           {
-            type: 'listen-tap',
-            prompt: 'Hewan apakah yang disebutkan?',
-            audioText: 'Elephant',
-            displayWord: 'Elephant',
-            options: [
-              { label: 'Kucing', emoji: '🐱', correct: false },
-              { label: 'Gajah', emoji: '🐘', correct: true },
-              { label: 'Burung', emoji: '🐦', correct: false },
-              { label: 'Ikan', emoji: '🐟', correct: false }
-            ],
-            hint: 'Elephant bertubuh besar dan punya belalai.',
+            type: 'fill-blank',
+            prompt: 'Tebak Hewan! Aku bertubuh besar dan punya belalai panjang. Siapakah aku?',
+            emoji: '🐘',
+            sentence: 'I am big and have a long trunk. I am an ___.',
+            audioText: 'I am an elephant.',
+            choices: ['elephant', 'cat', 'bird', 'fish'],
+            answer: 'elephant',
+            hint: 'Hewan besar berbelalai = gajah (elephant).',
             explanation: 'Elephant = Gajah.'
+          },
+          {
+            type: 'fill-blank',
+            prompt: 'Tebak Hewan! Aku bisa terbang di langit dan punya sayap.',
+            emoji: '🐦',
+            sentence: 'I have wings and I can fly. I am a ___.',
+            audioText: 'I am a bird.',
+            choices: ['bird', 'elephant', 'cow', 'turtle'],
+            answer: 'bird',
+            hint: 'Hewan bersayap yang terbang = bird.',
+            explanation: 'Bird = Burung.'
+          },
+          {
+            type: 'listen-tap',
+            prompt: 'Dengarkan dan pilih buah yang disebutkan!',
+            audioText: 'Watermelon',
+            displayWord: 'Watermelon',
+            options: [
+              { label: 'Semangka', emoji: '🍉', correct: true },
+              { label: 'Pisang', emoji: '🍌', correct: false },
+              { label: 'Apel', emoji: '🍎', correct: false },
+              { label: 'Anggur', emoji: '🍇', correct: false }
+            ],
+            hint: 'Watermelon berwarna hijau di luar dan merah di dalam.',
+            explanation: 'Watermelon = Semangka.'
           },
           {
             type: 'match-pair',
             prompt: 'Pasangkan buah dan hewan berikut!',
             pairs: [
-              { left: 'Apple', leftAudio: 'Apple', right: '🍎 Apel' },
               { left: 'Banana', leftAudio: 'Banana', right: '🍌 Pisang' },
-              { left: 'Bird', leftAudio: 'Bird', right: '🐦 Burung' }
+              { left: 'Cat', leftAudio: 'Cat', right: '🐱 Kucing' },
+              { left: 'Grape', leftAudio: 'Grape', right: '🍇 Anggur' }
             ],
-            hint: 'Cocokkan satu per satu dengan teliti.',
-            explanation: 'Apple (Apel), Banana (Pisang), Bird (Burung).'
+            hint: 'Banana (Pisang), Cat (Kucing), Grape (Anggur).',
+            explanation: 'Hebat! Semua pasangan benar.'
+          },
+          {
+            type: 'fill-blank',
+            prompt: 'Jawab pertanyaan dasar tentang gambar buah ini!',
+            emoji: '🍎',
+            sentence: 'What is this? — It is an ___.',
+            audioText: 'What is this? It is an apple.',
+            choices: ['apple', 'banana', 'orange', 'mango'],
+            answer: 'apple',
+            hint: 'Buah merah ini adalah apple.',
+            explanation: 'It is an apple = Ini adalah sebuah apel.'
+          },
+          {
+            type: 'word-scramble',
+            prompt: 'Susun kalimat sederhana: "Ini adalah seekor kucing."',
+            emoji: '🐱',
+            target: ['It', 'is', 'a', 'cat'],
+            audioText: 'It is a cat.',
+            hint: 'Mulai dengan "It is..."',
+            explanation: 'It is a cat = Ini adalah seekor kucing.'
           },
           {
             type: 'spell-fill',
@@ -539,150 +572,84 @@ window.ISLANDS = [
             audioText: 'Cat',
             hint: 'C - A - T.',
             explanation: 'C-A-T = Cat (Kucing).'
-          },
-          {
-            type: 'fill-blank',
-            prompt: 'Lengkapi kalimat tentang buah ini!',
-            emoji: '🍌',
-            sentence: 'A ___ is yellow and sweet.',
-            audioText: 'A banana is yellow and sweet.',
-            choices: ['banana', 'grape', 'cat', 'fish'],
-            answer: 'banana',
-            hint: 'Buah yang berwarna kuning (yellow) dan manis.',
-            explanation: 'Banana (pisang) berwarna kuning dan manis.'
-          },
-          {
-            type: 'listen-tap',
-            prompt: 'Pilih buah yang disebutkan!',
-            audioText: 'Watermelon',
-            displayWord: 'Watermelon',
-            options: [
-              { label: 'Apel', emoji: '🍎', correct: false },
-              { label: 'Jeruk', emoji: '🍊', correct: false },
-              { label: 'Semangka', emoji: '🍉', correct: true },
-              { label: 'Pisang', emoji: '🍌', correct: false }
-            ],
-            hint: 'Watermelon buah besar berwarna hijau-merah.',
-            explanation: 'Watermelon = Semangka.'
-          },
-          {
-            type: 'listen-tap',
-            prompt: 'Hewan manakah yang disebut "Bird"?',
-            audioText: 'Bird',
-            displayWord: 'Bird',
-            options: [
-              { label: 'Burung', emoji: '🐦', correct: true },
-              { label: 'Gajah', emoji: '🐘', correct: false },
-              { label: 'Kucing', emoji: '🐱', correct: false },
-              { label: 'Ikan', emoji: '🐟', correct: false }
-            ],
-            hint: 'Bird punya sayap dan bisa terbang.',
-            explanation: 'Bird = Burung.'
-          },
-          {
-            type: 'spell-fill',
-            prompt: 'Lengkapi huruf untuk hewan "Anjing"!',
-            emoji: '🐶',
-            meaning: 'Anjing',
-            word: 'DOG',
-            masked: ['D', '_', 'G'],
-            missingIndex: 1,
-            answer: 'O',
-            choices: ['O', 'A', 'E', 'U'],
-            audioText: 'Dog',
-            hint: 'D - O - G.',
-            explanation: 'D-O-G = Dog (Anjing).'
           }
         ]
       },
       {
         id: 'k2-p3',
         number: 3,
-        title: 'Sapaan & Perasaan',
-        enTitle: 'Greetings & Feelings',
-        icon: '😊',
+        title: 'Basic Verbs & Simple Present',
+        enTitle: 'Action Verbs & Simple Sentences',
+        icon: '🏃',
         vocab: [
-          { en: 'Good morning', id: 'Selamat pagi', emoji: '🌅', example: 'Good morning, Teacher!' },
-          { en: 'Thank you', id: 'Terima kasih', emoji: '🙏', example: 'Thank you very much.' },
-          { en: 'Happy', id: 'Senang', emoji: '😊', example: 'I am happy today.' },
-          { en: 'Sad', id: 'Sedih', emoji: '😢', example: 'Do not be sad.' },
-          { en: 'Sleepy', id: 'Mengantuk', emoji: '😴', example: 'I feel sleepy.' }
+          { en: 'Eat', id: 'Makan', emoji: '🍽️', example: 'I eat rice.' },
+          { en: 'Drink', id: 'Minum', emoji: '🥛', example: 'She drinks milk.' },
+          { en: 'Run', id: 'Berlari', emoji: '🏃', example: 'They run fast.' },
+          { en: 'Read', id: 'Membaca', emoji: '📖', example: 'I read a book.' },
+          { en: 'Jump', id: 'Melompat', emoji: '🦘', example: 'Rabbits jump high.' }
         ],
         questions: [
           {
-            type: 'listen-tap',
-            prompt: 'Dengarkan dan pilih ekspresi yang sesuai!',
-            audioText: 'Happy',
-            displayWord: 'Happy',
-            options: [
-              { label: 'Senang', emoji: '😊', correct: true },
-              { label: 'Sedih', emoji: '😢', correct: false },
-              { label: 'Mengantuk', emoji: '😴', correct: false },
-              { label: 'Marah', emoji: '😠', correct: false }
-            ],
-            hint: 'Happy artinya gembira atau senang.',
-            explanation: 'Happy = Senang.'
+            type: 'fill-blank',
+            prompt: 'Pilih kata kerja sesuai gambar! 🥛',
+            emoji: '🥛',
+            sentence: 'I ___ milk every morning.',
+            audioText: 'I drink milk every morning.',
+            choices: ['drink', 'run', 'jump', 'sleep'],
+            answer: 'drink',
+            hint: 'Susu itu diminum (drink).',
+            explanation: 'Drink = Minum.'
           },
           {
             type: 'fill-blank',
-            prompt: 'Apa sapaan di pagi hari?',
-            emoji: '🌅',
-            sentence: '___, Mom! I am ready for school.',
-            audioText: 'Good morning, Mom! I am ready for school.',
-            choices: ['Good morning', 'Good night', 'Good bye', 'Thank you'],
-            answer: 'Good morning',
-            hint: 'Sapaan saat berangkat sekolah pagi.',
-            explanation: 'Good morning = Selamat pagi.'
+            prompt: 'Pilih kata kerja sesuai gambar! 🍎',
+            emoji: '🍎',
+            sentence: 'I ___ an apple.',
+            audioText: 'I eat an apple.',
+            choices: ['eat', 'drink', 'fly', 'swim'],
+            answer: 'eat',
+            hint: 'Apel itu dimakan (eat).',
+            explanation: 'Eat = Makan.'
           },
           {
             type: 'match-pair',
-            prompt: 'Pasangkan perasaan dengan emojinya!',
+            prompt: 'Pasangkan kata kerja dasar (Basic Verbs) dengan gambarnya!',
             pairs: [
-              { left: 'Happy', leftAudio: 'Happy', right: '😊 Senang' },
-              { left: 'Sad', leftAudio: 'Sad', right: '😢 Sedih' },
-              { left: 'Sleepy', leftAudio: 'Sleepy', right: '😴 Mengantuk' }
+              { left: 'Run', leftAudio: 'Run', right: '🏃 Berlari' },
+              { left: 'Read', leftAudio: 'Read', right: '📖 Membaca' },
+              { left: 'Jump', leftAudio: 'Jump', right: '🦘 Melompat' }
             ],
-            hint: 'Perhatikan ekspresi wajah pada emoji.',
-            explanation: 'Hebat! Semua pasangan benar.'
+            hint: 'Run (Berlari), Read (Membaca), Jump (Melompat).',
+            explanation: 'Mantap! Kata kerjamu tepat semua.'
+          },
+          {
+            type: 'word-scramble',
+            prompt: 'Susun kalimat Simple Present: "Saya membaca sebuah buku."',
+            emoji: '📖',
+            target: ['I', 'read', 'a', 'book'],
+            audioText: 'I read a book.',
+            hint: 'Subjek (I) + Kata kerja (read) + Objek (a book).',
+            explanation: 'I read a book = Saya membaca sebuah buku.'
           },
           {
             type: 'fill-blank',
-            prompt: 'Temanmu memberimu pensil. Kamu mengucapkan...',
-            emoji: '🎁',
-            sentence: '___ for the pencil!',
-            audioText: 'Thank you for the pencil!',
-            choices: ['Sorry', 'Thank you', 'Good night', 'Hello'],
-            answer: 'Thank you',
-            hint: 'Ucapan terima kasih dalam bahasa Inggris.',
-            explanation: 'Thank you = Terima kasih.'
+            prompt: 'Simple Present Tense: untuk "She", kata kerja ditambah -s!',
+            emoji: '🏃‍♀️',
+            sentence: 'She ___ in the park every Sunday.',
+            audioText: 'She runs in the park every Sunday.',
+            choices: ['runs', 'run', 'running', 'ate'],
+            answer: 'runs',
+            hint: 'Subjek She + kata kerja berakhiran -s → runs.',
+            explanation: 'She runs = Dia berlari (Simple Present).'
           },
           {
-            type: 'spell-fill',
-            prompt: 'Lengkapi huruf untuk kata "Sedih"!',
-            emoji: '😢',
-            meaning: 'Sedih',
-            word: 'SAD',
-            masked: ['S', '_', 'D'],
-            missingIndex: 1,
-            answer: 'A',
-            choices: ['A', 'E', 'I', 'O'],
-            audioText: 'Sad',
-            hint: 'S - A - D.',
-            explanation: 'S-A-D = Sad (Sedih).'
-          },
-          {
-            type: 'listen-tap',
-            prompt: 'Ekspresi manakah yang disebut "Sleepy"?',
-            audioText: 'Sleepy',
-            displayWord: 'Sleepy',
-            options: [
-              { label: 'Senang', emoji: '😊', correct: false },
-              { label: 'Mengantuk', emoji: '😴', correct: true },
-              { label: 'Sedih', emoji: '😢', correct: false },
-              { label: 'Terkejut', emoji: '😮', correct: false }
-            ],
-            hint: 'Sleepy artinya mengantuk ingin tidur.',
-            explanation: 'Sleepy = Mengantuk.'
+            type: 'word-scramble',
+            prompt: 'Susun pertanyaan dasar: "Apa ini?"',
+            emoji: '❓',
+            target: ['What', 'is', 'this?'],
+            audioText: 'What is this?',
+            hint: 'Mulai dengan kata tanya "What".',
+            explanation: 'What is this? = Apa ini?'
           }
         ]
       }
@@ -690,12 +657,12 @@ window.ISLANDS = [
   },
 
   // =========================================================================
-  // KELAS 3 (FASE B) - PULAU KARANG
+  // KELAS 3 — SHORT COMMUNICATION (PULAU KARANG · 20 SOAL)
   // =========================================================================
   {
     id: 'karang',
     grade: 3,
-    phase: 'Fase B',
+    phase: 'Short Communication',
     name: 'Pulau Karang',
     icon: '🐠',
     badgeName: 'Stempel Karang',
@@ -710,261 +677,298 @@ window.ISLANDS = [
       soft: '#cffafe',
       border: '#a5f3fc'
     },
-    description: 'Mulai menyusun kalimat pendek tentang makanan, rumah, dan hobi!',
+    description: 'Berlatih percakapan pendek, jadwal harian, tempat, kesukaan, dan Present Continuous!',
     posts: [
       {
         id: 'k3-p1',
         number: 1,
-        title: 'Makanan & Minuman',
-        enTitle: 'Food & Drinks',
-        icon: '🍔',
+        title: 'Daily Routines, Time & Days',
+        enTitle: 'Daily Schedule, Time & Days',
+        icon: '⏰',
         vocab: [
-          { en: 'Fried rice', id: 'Nasi goreng', emoji: '🍛', example: 'I like fried rice.' },
-          { en: 'Milk', id: 'Susu', emoji: '🥛', example: 'She drinks milk.' },
-          { en: 'Bread', id: 'Roti', emoji: '🍞', example: 'I eat bread for breakfast.' },
-          { en: 'Water', id: 'Air', emoji: '💧', example: 'Please drink water.' },
-          { en: 'Noodles', id: 'Mi', emoji: '🍜', example: 'I do not like spicy noodles.' }
+          { en: 'Wake up', id: 'Bangun tidur', emoji: '⏰', example: 'I wake up at five o\'clock.' },
+          { en: 'Take a bath', id: 'Mandi', emoji: '🚿', example: 'I take a bath every morning.' },
+          { en: 'Have breakfast', id: 'Sarapan', emoji: '🍳', example: 'I have breakfast at six.' },
+          { en: 'Monday', id: 'Senin', emoji: '📅', example: 'We have a flag ceremony on Monday.' },
+          { en: 'Sunday', id: 'Minggu', emoji: '🌤️', example: 'Sunday is a holiday.' }
         ],
         questions: [
           {
-            type: 'fill-blank',
-            prompt: 'Lengkapi kalimat kesukaan berikut!',
-            emoji: '🥛',
-            sentence: 'I ___ milk every morning.',
-            audioText: 'I drink milk every morning.',
-            choices: ['drink', 'eat', 'read', 'sleep'],
-            answer: 'drink',
-            hint: 'Susu itu diminum (drink).',
-            explanation: 'Drink = minum. "I drink milk every morning."'
+            type: 'step-order',
+            prompt: 'Susun jadwal harian pagi hari dari bangun tidur sampai berangkat sekolah!',
+            emoji: '🌅',
+            steps: [
+              'Wake up at 5 o\'clock',
+              'Take a bath',
+              'Have breakfast',
+              'Go to school'
+            ],
+            audioText: 'Wake up, take a bath, have breakfast, and go to school.',
+            hint: 'Urutkan dari bangun tidur → mandi → sarapan → berangkat sekolah.',
+            explanation: 'Urutan jadwal pagi: Wake up → Take a bath → Have breakfast → Go to school.'
           },
           {
-            type: 'word-scramble',
-            prompt: 'Susun kata menjadi kalimat: "Saya suka nasi goreng."',
-            emoji: '🍛',
-            target: ['I', 'like', 'fried', 'rice'],
-            audioText: 'I like fried rice.',
-            hint: 'Mulai dari subjek "I" lalu kata kerja "like".',
-            explanation: 'I like fried rice = Saya suka nasi goreng.'
+            type: 'fill-blank',
+            prompt: 'Pukul 07.00 tepat dalam bahasa Inggris adalah...',
+            emoji: '🕖',
+            sentence: 'It is seven ___.',
+            audioText: 'It is seven o\'clock.',
+            choices: ['o\'clock', 'Monday', 'night', 'minute'],
+            answer: 'o\'clock',
+            hint: 'Jam tepat menggunakan o\'clock.',
+            explanation: 'Seven o\'clock = pukul 07.00 tepat.'
+          },
+          {
+            type: 'fill-blank',
+            prompt: 'Hari setelah Minggu (Sunday) adalah...',
+            emoji: '📅',
+            sentence: 'The day after Sunday is ___.',
+            audioText: 'The day after Sunday is Monday.',
+            choices: ['Monday', 'Friday', 'Saturday', 'Wednesday'],
+            answer: 'Monday',
+            hint: 'Hari Senin = Monday.',
+            explanation: 'Monday = Senin.'
+          },
+          {
+            type: 'dialog-chat',
+            prompt: 'Pilih respon dialog yang tepat tentang jam!',
+            dialogue: [
+              { speaker: 'Budi', avatar: '👦', text: 'What time do you go to school?' },
+              { speaker: 'Kamu', avatar: '🧭', text: '___' }
+            ],
+            audioText: 'What time do you go to school?',
+            choices: [
+              'I go to school at half past six.',
+              'My favorite fruit is mango.',
+              'It is a red circle.',
+              'I like swimming.'
+            ],
+            answer: 'I go to school at half past six.',
+            hint: 'Budi menanyakan pukul berapa kamu berangkat sekolah.',
+            explanation: 'I go to school at half past six = Saya berangkat sekolah pukul 06.30.'
           },
           {
             type: 'match-pair',
-            prompt: 'Pasangkan makanan & minuman berikut!',
+            prompt: 'Pasangkan nama hari dengan artinya!',
             pairs: [
-              { left: 'Bread', leftAudio: 'Bread', right: '🍞 Roti' },
-              { left: 'Noodles', leftAudio: 'Noodles', right: '🍜 Mi' },
-              { left: 'Water', leftAudio: 'Water', right: '💧 Air' }
+              { left: 'Monday', leftAudio: 'Monday', right: '📅 Senin' },
+              { left: 'Friday', leftAudio: 'Friday', right: '🕌 Jumat' },
+              { left: 'Sunday', leftAudio: 'Sunday', right: '🌤️ Minggu' }
             ],
-            hint: 'Bread = Roti, Noodles = Mi, Water = Air.',
-            explanation: 'Mantap! Semua kosakata makanan benar.'
-          },
-          {
-            type: 'fill-blank',
-            prompt: 'Rani tidak suka kopi. Lengkapi kalimatnya!',
-            emoji: '☕',
-            sentence: 'I ___ like coffee.',
-            audioText: 'I do not like coffee.',
-            choices: ['do not', 'am not', 'is not', 'cannot'],
-            answer: 'do not',
-            hint: 'Untuk mengatakan "tidak suka" dengan subjek I, pakai "do not".',
-            explanation: 'I do not like coffee = Saya tidak suka kopi.'
+            hint: 'Monday = Senin, Friday = Jumat, Sunday = Minggu.',
+            explanation: 'Benar semua!'
           },
           {
             type: 'word-scramble',
-            prompt: 'Susun kata menjadi kalimat: "Dia makan roti."',
-            emoji: '🍞',
-            target: ['She', 'eats', 'bread'],
-            audioText: 'She eats bread.',
-            hint: 'Urutannya: Subjek (She) + Kata kerja (eats) + Objek (bread).',
-            explanation: 'She eats bread = Dia makan roti.'
+            prompt: 'Susun kalimat: "Saya bangun pukul lima tepat."',
+            emoji: '⏰',
+            target: ['I', 'wake', 'up', 'at', 'five', 'o\'clock'],
+            audioText: 'I wake up at five o\'clock.',
+            hint: 'Mulai dengan "I wake up..."',
+            explanation: 'I wake up at five o\'clock.'
           },
           {
             type: 'fill-blank',
-            prompt: 'Saat haus, kita ingin minum...',
-            emoji: '💧',
-            sentence: 'I am thirsty. I want to drink ___.',
-            audioText: 'I am thirsty. I want to drink water.',
-            choices: ['water', 'bread', 'rice', 'cake'],
-            answer: 'water',
-            hint: 'Minuman bening menyegarkan = water.',
-            explanation: 'Water = Air.'
-          },
-          {
-            type: 'word-scramble',
-            prompt: 'Susun kata menjadi kalimat: "Dia suka mi."',
-            emoji: '🍜',
-            target: ['He', 'likes', 'noodles'],
-            audioText: 'He likes noodles.',
-            hint: 'Mulai dengan "He likes..."',
-            explanation: 'He likes noodles = Dia suka mi.'
+            prompt: 'Sebelum tidur malam, aku menggosok gigi.',
+            emoji: '🪥',
+            sentence: 'I ___ my teeth before going to bed.',
+            audioText: 'I brush my teeth before going to bed.',
+            choices: ['brush', 'eat', 'drive', 'play'],
+            answer: 'brush',
+            hint: 'Menggosok gigi = brush my teeth.',
+            explanation: 'Brush my teeth = menggosok gigi.'
           }
         ]
       },
       {
         id: 'k3-p2',
         number: 2,
-        title: 'Ruangan & Posisi',
-        enTitle: 'Rooms & Prepositions',
-        icon: '🏠',
+        title: 'Places & Likes/Dislikes',
+        enTitle: 'Public Places & Likes/Dislikes',
+        icon: '🏫',
         vocab: [
-          { en: 'Bedroom', id: 'Kamar tidur', emoji: '🛏️', example: 'I sleep in my bedroom.' },
-          { en: 'Kitchen', id: 'Dapur', emoji: '🍳', example: 'Mom cooks in the kitchen.' },
-          { en: 'In', id: 'Di dalam', emoji: '📦', example: 'The pen is in the box.' },
-          { en: 'On', id: 'Di atas', emoji: '🪑', example: 'The book is on the table.' },
-          { en: 'Under', id: 'Di bawah', emoji: '🛋️', example: 'The cat is under the chair.' }
+          { en: 'Library', id: 'Perpustakaan', emoji: '📚', example: 'We read books in the library.' },
+          { en: 'Hospital', id: 'Rumah sakit', emoji: '🏥', example: 'Doctors work in a hospital.' },
+          { en: 'Park', id: 'Taman', emoji: '🌳', example: 'Children play in the park.' },
+          { en: 'I like', id: 'Saya suka', emoji: '❤️', example: 'I like fried rice.' },
+          { en: 'I do not like', id: 'Saya tidak suka', emoji: '🙅', example: 'I do not like spicy food.' }
         ],
         questions: [
           {
             type: 'fill-blank',
-            prompt: 'Di mana ibu memasak?',
-            emoji: '🍳',
-            sentence: 'Mother cooks in the ___.',
-            audioText: 'Mother cooks in the kitchen.',
-            choices: ['kitchen', 'bedroom', 'bathroom', 'garage'],
-            answer: 'kitchen',
-            hint: 'Tempat memasak adalah dapur (kitchen).',
-            explanation: 'Kitchen = Dapur.'
+            prompt: 'Di manakah kita meminjam dan membaca banyak buku?',
+            emoji: '📚',
+            sentence: 'Students read books in the ___.',
+            audioText: 'Students read books in the library.',
+            choices: ['library', 'hospital', 'market', 'garage'],
+            answer: 'library',
+            hint: 'Perpustakaan = library.',
+            explanation: 'Library = Perpustakaan.'
           },
           {
-            type: 'fill-blank',
-            prompt: 'Buku berada DI ATAS meja. Pilih kata yang tepat!',
-            emoji: '📘',
-            sentence: 'The book is ___ the table.',
-            audioText: 'The book is on the table.',
-            choices: ['in', 'on', 'under', 'next'],
-            answer: 'on',
-            hint: 'Di atas permukaan = on.',
-            explanation: 'On = di atas (menempel di permukaan).'
+            type: 'dialog-chat',
+            prompt: 'Pilih respon dialog tentang kesukaan makanan!',
+            dialogue: [
+              { speaker: 'Lina', avatar: '👧', text: 'Do you like fried rice?' },
+              { speaker: 'Kamu', avatar: '🧭', text: '___' }
+            ],
+            audioText: 'Do you like fried rice?',
+            choices: [
+              'Yes, I like fried rice very much!',
+              'It is Monday today.',
+              'I wake up at five.',
+              'Go straight and turn left.'
+            ],
+            answer: 'Yes, I like fried rice very much!',
+            hint: 'Pertanyaan "Do you like...?" dijawab dengan Yes/No tentang kesukaan.',
+            explanation: 'Yes, I like fried rice very much!'
           },
           {
             type: 'word-scramble',
-            prompt: 'Susun kalimat: "Kucing itu di bawah kursi."',
-            emoji: '🐱',
-            target: ['The', 'cat', 'is', 'under', 'the', 'chair'],
-            audioText: 'The cat is under the chair.',
-            hint: 'Mulai dengan "The cat is..."',
-            explanation: 'The cat is under the chair.'
+            prompt: 'Susun kalimat: "Saya tidak suka kopi."',
+            emoji: '☕',
+            target: ['I', 'do', 'not', 'like', 'coffee'],
+            audioText: 'I do not like coffee.',
+            hint: 'Tidak suka = do not like.',
+            explanation: 'I do not like coffee = Saya tidak suka kopi.'
           },
           {
             type: 'match-pair',
-            prompt: 'Pasangkan kata posisi (preposition)!',
+            prompt: 'Pasangkan tempat (Places) dengan artinya!',
             pairs: [
-              { left: 'In', leftAudio: 'In', right: '📦 Di dalam' },
-              { left: 'On', leftAudio: 'On', right: '⬆️ Di atas' },
-              { left: 'Under', leftAudio: 'Under', right: '⬇️ Di bawah' }
+              { left: 'Hospital', leftAudio: 'Hospital', right: '🏥 Rumah sakit' },
+              { left: 'Park', leftAudio: 'Park', right: '🌳 Taman' },
+              { left: 'Market', leftAudio: 'Market', right: '🛒 Pasar' }
             ],
-            hint: 'In = di dalam, On = di atas, Under = di bawah.',
-            explanation: 'Benar semua!'
+            hint: 'Hospital (Rumah sakit), Park (Taman), Market (Pasar).',
+            explanation: 'Hebat! Kamu hafal nama-nama tempat.'
           },
           {
             type: 'fill-blank',
-            prompt: 'Tempat kita tidur adalah...',
-            emoji: '🛏️',
-            sentence: 'I sleep in my ___.',
-            audioText: 'I sleep in my bedroom.',
-            choices: ['kitchen', 'living room', 'bedroom', 'garden'],
-            answer: 'bedroom',
-            hint: 'Bed = tempat tidur, room = ruangan.',
-            explanation: 'Bedroom = Kamar tidur.'
+            prompt: 'Jika kita sakit, kita berobat ke...',
+            emoji: '🏥',
+            sentence: 'When we are sick, we go to the ___.',
+            audioText: 'When we are sick, we go to the hospital.',
+            choices: ['hospital', 'playground', 'zoo', 'library'],
+            answer: 'hospital',
+            hint: 'Rumah sakit = hospital.',
+            explanation: 'Hospital = Rumah sakit.'
+          },
+          {
+            type: 'dialog-chat',
+            prompt: 'Pilih jawaban untuk menanyakan tempat favorit!',
+            dialogue: [
+              { speaker: 'Raka', avatar: '👦', text: 'Where do you like to play on Sunday?' },
+              { speaker: 'Kamu', avatar: '🧭', text: '___' }
+            ],
+            audioText: 'Where do you like to play on Sunday?',
+            choices: [
+              'I like to play at the park.',
+              'I am brushing my teeth.',
+              'It is seven o\'clock.',
+              'I do not like spiders.'
+            ],
+            answer: 'I like to play at the park.',
+            hint: 'Where = di mana, jadi jawab dengan nama tempat.',
+            explanation: 'I like to play at the park = Saya suka bermain di taman.'
           },
           {
             type: 'fill-blank',
-            prompt: 'Pensil berada DI DALAM kotak. Pilih kata yang tepat!',
-            emoji: '📦',
-            sentence: 'The pencil is ___ the box.',
-            audioText: 'The pencil is in the box.',
-            choices: ['in', 'on', 'under', 'behind'],
-            answer: 'in',
-            hint: 'Di dalam = in.',
-            explanation: 'In = di dalam.'
-          },
-          {
-            type: 'fill-blank',
-            prompt: 'Di ruang manakah keluarga menonton televisi?',
-            emoji: '🛋️',
-            sentence: 'We watch TV in the ___.',
-            audioText: 'We watch TV in the living room.',
-            choices: ['living room', 'bathroom', 'kitchen', 'garage'],
-            answer: 'living room',
-            hint: 'Ruang tamu / ruang keluarga = living room.',
-            explanation: 'Living room = Ruang tamu / ruang keluarga.'
+            prompt: 'Siti suka es krim. Lengkapi kalimatnya!',
+            emoji: '🍦',
+            sentence: 'Siti ___ ice cream.',
+            audioText: 'Siti likes ice cream.',
+            choices: ['likes', 'like', 'liking', 'do not'],
+            answer: 'likes',
+            hint: 'Untuk subjek 1 orang (Siti/She), gunakan likes.',
+            explanation: 'Siti likes ice cream.'
           }
         ]
       },
       {
         id: 'k3-p3',
         number: 3,
-        title: 'Hobi & Kemampuan',
-        enTitle: 'Hobbies & Can/Can\'t',
-        icon: '⚽',
+        title: 'Present Continuous',
+        enTitle: 'Actions Happening Now',
+        icon: '🎬',
         vocab: [
-          { en: 'Swim', id: 'Berenang', emoji: '🏊', example: 'I can swim.' },
-          { en: 'Sing', id: 'Bernyanyi', emoji: '🎤', example: 'She can sing well.' },
-          { en: 'Draw', id: 'Menggambar', emoji: '🖍️', example: 'My hobby is drawing.' },
-          { en: 'Play football', id: 'Bermain sepak bola', emoji: '⚽', example: 'They play football.' },
-          { en: 'Ride a bike', id: 'Naik sepeda', emoji: '🚲', example: 'I can ride a bike.' }
+          { en: 'Reading', id: 'Sedang membaca', emoji: '📖', example: 'She is reading a story.' },
+          { en: 'Playing', id: 'Sedang bermain', emoji: '⚽', example: 'They are playing football.' },
+          { en: 'Cooking', id: 'Sedang memasak', emoji: '🍳', example: 'Mom is cooking soup.' },
+          { en: 'Swimming', id: 'Sedang berenang', emoji: '🏊', example: 'He is swimming now.' },
+          { en: 'Right now', id: 'Sekarang ini', emoji: '⏱️', example: 'I am studying right now.' }
         ],
         questions: [
           {
             type: 'fill-blank',
-            prompt: 'Ikan bisa berenang. Pilih kata yang tepat!',
-            emoji: '🐟',
-            sentence: 'A fish ___ swim.',
-            audioText: 'A fish can swim.',
-            choices: ['can', 'cannot', 'is', 'has'],
-            answer: 'can',
-            hint: 'Bisa / mampu = can.',
-            explanation: 'Can = bisa. "A fish can swim."'
+            prompt: 'Identifikasi Present Continuous! Pilih to be yang tepat:',
+            emoji: '📖',
+            sentence: 'Sinta ___ reading a book right now.',
+            audioText: 'Sinta is reading a book right now.',
+            choices: ['is', 'are', 'am', 'were'],
+            answer: 'is',
+            hint: 'Sinta (She) berpasangan dengan "is".',
+            explanation: 'Sinta is reading = Sinta sedang membaca.'
           },
           {
             type: 'fill-blank',
-            prompt: 'Gajah tidak bisa terbang.',
-            emoji: '🐘',
-            sentence: 'An elephant ___ fly.',
-            audioText: 'An elephant cannot fly.',
-            choices: ['can', 'cannot', 'do', 'are'],
-            answer: 'cannot',
-            hint: 'Tidak bisa = cannot (can\'t).',
-            explanation: 'Cannot = tidak bisa.'
+            prompt: 'Pilih bentuk kata kerja sedang berlangsung (-ing)!',
+            emoji: '🍳',
+            sentence: 'My mother is ___ in the kitchen now.',
+            audioText: 'My mother is cooking in the kitchen now.',
+            choices: ['cooking', 'cook', 'cooks', 'cooked'],
+            answer: 'cooking',
+            hint: 'Setelah "is" untuk kegiatan sekarang, pakai V-ing.',
+            explanation: 'is cooking = sedang memasak.'
           },
           {
             type: 'word-scramble',
-            prompt: 'Susun kalimat: "Saya bisa naik sepeda."',
-            emoji: '🚲',
-            target: ['I', 'can', 'ride', 'a', 'bike'],
-            audioText: 'I can ride a bike.',
-            hint: 'Mulai dari "I can..."',
-            explanation: 'I can ride a bike = Saya bisa naik sepeda.'
+            prompt: 'Susun kalimat Present Continuous: "Mereka sedang bermain bola."',
+            emoji: '⚽',
+            target: ['They', 'are', 'playing', 'football'],
+            audioText: 'They are playing football.',
+            hint: 'They berpasangan dengan "are".',
+            explanation: 'They are playing football.'
           },
           {
-            type: 'match-pair',
-            prompt: 'Pasangkan hobi dengan artinya!',
-            pairs: [
-              { left: 'Sing', leftAudio: 'Sing', right: '🎤 Bernyanyi' },
-              { left: 'Draw', leftAudio: 'Draw', right: '🖍️ Menggambar' },
-              { left: 'Swim', leftAudio: 'Swim', right: '🏊 Berenang' }
+            type: 'fill-blank',
+            prompt: 'Subjek "I" berpasangan dengan to be apa?',
+            emoji: '✍️',
+            sentence: 'I ___ studying English right now.',
+            audioText: 'I am studying English right now.',
+            choices: ['am', 'is', 'are', 'be'],
+            answer: 'am',
+            hint: 'I selalu berpasangan dengan "am".',
+            explanation: 'I am studying = Saya sedang belajar.'
+          },
+          {
+            type: 'dialog-chat',
+            prompt: 'Pilih jawaban Present Continuous yang sesuai!',
+            dialogue: [
+              { speaker: 'Ibu', avatar: '👩', text: 'What are you doing, Andi?' },
+              { speaker: 'Kamu', avatar: '🧭', text: '___' }
             ],
-            hint: 'Dengarkan suaranya jika ragu!',
-            explanation: 'Luar biasa!'
-          },
-          {
-            type: 'word-scramble',
-            prompt: 'Susun kalimat: "Dia bisa bernyanyi."',
-            emoji: '🎤',
-            target: ['She', 'can', 'sing'],
-            audioText: 'She can sing.',
-            hint: 'She + can + sing.',
-            explanation: 'She can sing = Dia bisa bernyanyi.'
+            audioText: 'What are you doing, Andi?',
+            choices: [
+              'I am drawing a picture, Mom.',
+              'I went to Bali yesterday.',
+              'I like apples.',
+              'It is Friday.'
+            ],
+            answer: 'I am drawing a picture, Mom.',
+            hint: 'Pertanyaan "What are you doing?" dijawab dengan "I am + V-ing".',
+            explanation: 'I am drawing a picture = Aku sedang menggambar.'
           },
           {
             type: 'fill-blank',
-            prompt: 'Lengkapi kalimat tentang hobi menggambar!',
-            emoji: '🖍️',
-            sentence: 'My hobby is ___ pictures.',
-            audioText: 'My hobby is drawing pictures.',
-            choices: ['drawing', 'sleeping', 'eating', 'drinking'],
-            answer: 'drawing',
-            hint: 'Menggambar = drawing.',
-            explanation: 'Drawing = menggambar.'
+            prompt: 'Manakah kalimat yang menunjukkan Present Continuous (sedang terjadi)?',
+            emoji: '🏊',
+            sentence: 'Look! Budi ___ in the pool.',
+            audioText: 'Look! Budi is swimming in the pool.',
+            choices: ['is swimming', 'swims', 'swam', 'swim'],
+            answer: 'is swimming',
+            hint: 'Kata "Look!" menandakan kejadian sedang berlangsung sekarang.',
+            explanation: 'Look! Budi is swimming = Lihat! Budi sedang berenang.'
           }
         ]
       }
@@ -972,12 +976,12 @@ window.ISLANDS = [
   },
 
   // =========================================================================
-  // KELAS 4 (FASE B) - PULAU ANGIN
+  // KELAS 4 — DESCRIPTIVE SKILLS (PULAU ANGIN · 20 SOAL)
   // =========================================================================
   {
     id: 'angin',
     grade: 4,
-    phase: 'Fase B',
+    phase: 'Descriptive Skills',
     name: 'Pulau Angin',
     icon: '💨',
     badgeName: 'Stempel Angin',
@@ -992,265 +996,295 @@ window.ISLANDS = [
       soft: '#d1fae5',
       border: '#a7f3d0'
     },
-    description: 'Jelajahi aktivitas harian, jam, profesi, dan arah perjalanan!',
+    description: 'Kuasai Prepositions, Descriptive Text (lengkapi paragraf), instruksi, dan tanya-jawab informasi!',
     posts: [
       {
         id: 'k4-p1',
         number: 1,
-        title: 'Kegiatan Harian & Jam',
-        enTitle: 'Daily Routines & Time',
-        icon: '⏰',
+        title: 'Prepositions Puzzle',
+        enTitle: 'In, On, Under, Behind & Next To',
+        icon: '📦',
         vocab: [
-          { en: 'Wake up', id: 'Bangun tidur', emoji: '⏰', example: 'I wake up at five o\'clock.' },
-          { en: 'Take a bath', id: 'Mandi', emoji: '🚿', example: 'I take a bath in the morning.' },
-          { en: 'Go to school', id: 'Pergi ke sekolah', emoji: '🏫', example: 'I go to school at six thirty.' },
-          { en: 'O\'clock', id: 'Tepat (jam)', emoji: '🕖', example: 'It is seven o\'clock.' },
-          { en: 'Half past', id: 'Lewat 30 menit', emoji: '🕢', example: 'It is half past seven.' }
+          { en: 'In', id: 'Di dalam', emoji: '📦', example: 'The pen is in the box.' },
+          { en: 'On', id: 'Di atas', emoji: '📘', example: 'The book is on the table.' },
+          { en: 'Under', id: 'Di bawah', emoji: '🪑', example: 'The cat is under the chair.' },
+          { en: 'Behind', id: 'Di belakang', emoji: '🌳', example: 'The boy is behind the tree.' },
+          { en: 'Next to', id: 'Di sebelah', emoji: '🏫', example: 'The library is next to the hall.' },
+          { en: 'Between', id: 'Di antara', emoji: '↔️', example: 'The ball is between two boxes.' }
         ],
         questions: [
           {
             type: 'fill-blank',
-            prompt: 'Pukul 07.00 tepat dalam bahasa Inggris adalah...',
-            emoji: '🕖',
-            sentence: 'It is seven ___.',
-            audioText: 'It is seven o\'clock.',
-            choices: ['o\'clock', 'half', 'quarter', 'morning'],
-            answer: 'o\'clock',
-            hint: 'Untuk jam tepat (00 menit), gunakan o\'clock.',
-            explanation: '07.00 = seven o\'clock.'
+            prompt: 'Preposition Puzzle: Buku berada DI ATAS meja.',
+            emoji: '📘',
+            sentence: 'The book is ___ the table.',
+            audioText: 'The book is on the table.',
+            choices: ['on', 'in', 'under', 'between'],
+            answer: 'on',
+            hint: 'Di atas permukaan = on.',
+            explanation: 'On = di atas (menempel di permukaan).'
           },
           {
             type: 'fill-blank',
-            prompt: 'Pukul 06.30 dalam bahasa Inggris adalah...',
-            emoji: '🕡',
-            sentence: 'It is ___ six.',
-            audioText: 'It is half past six.',
-            choices: ['half past', 'o\'clock', 'quarter to', 'ten past'],
-            answer: 'half past',
-            hint: 'Lewat 30 menit = half past.',
-            explanation: '06.30 = half past six.'
+            prompt: 'Preposition Puzzle: Kucing bersembunyi DI BAWAH kursi.',
+            emoji: '🐱',
+            sentence: 'The cat is hiding ___ the chair.',
+            audioText: 'The cat is hiding under the chair.',
+            choices: ['under', 'on', 'in', 'between'],
+            answer: 'under',
+            hint: 'Di bawah = under.',
+            explanation: 'Under = di bawah.'
           },
           {
-            type: 'word-scramble',
-            prompt: 'Susun kalimat: "Saya bangun pukul lima tepat."',
-            emoji: '⏰',
-            target: ['I', 'wake', 'up', 'at', 'five', 'o\'clock'],
-            audioText: 'I wake up at five o\'clock.',
-            hint: 'Mulai dari "I wake up at..."',
-            explanation: 'I wake up at five o\'clock.'
+            type: 'fill-blank',
+            prompt: 'Preposition Puzzle: Pensil berada DI DALAM kotak pensil.',
+            emoji: '✏️',
+            sentence: 'The pencils are ___ the pencil case.',
+            audioText: 'The pencils are in the pencil case.',
+            choices: ['in', 'on', 'under', 'behind'],
+            answer: 'in',
+            hint: 'Di dalam = in.',
+            explanation: 'In = di dalam.'
           },
           {
             type: 'match-pair',
-            prompt: 'Pasangkan aktivitas harian dengan artinya!',
+            prompt: 'Pasangkan Preposition dengan artinya!',
             pairs: [
-              { left: 'Wake up', leftAudio: 'Wake up', right: '⏰ Bangun tidur' },
-              { left: 'Take a bath', leftAudio: 'Take a bath', right: '🚿 Mandi' },
-              { left: 'Go to school', leftAudio: 'Go to school', right: '🏫 Pergi ke sekolah' }
+              { left: 'Behind', leftAudio: 'Behind', right: '🔙 Di belakang' },
+              { left: 'Next to', leftAudio: 'Next to', right: '➡️ Di sebelah' },
+              { left: 'Between', leftAudio: 'Between', right: '↔️ Di antara' }
             ],
-            hint: 'Cocokkan aktivitas dengan kegiatannya.',
-            explanation: 'Kamu hebat mengatur waktu!'
+            hint: 'Behind = di belakang, Next to = di sebelah, Between = di antara.',
+            explanation: 'Keren! Semua posisi tepat.'
           },
           {
             type: 'fill-blank',
-            prompt: 'Lengkapi kalimat kebiasaan pagi hari!',
-            emoji: '🍳',
-            sentence: 'Before going to school, I have ___.',
-            audioText: 'Before going to school, I have breakfast.',
-            choices: ['breakfast', 'dinner', 'sleep', 'midnight'],
-            answer: 'breakfast',
-            hint: 'Makan pagi disebut breakfast.',
-            explanation: 'Breakfast = Sarapan.'
-          },
-          {
-            type: 'fill-blank',
-            prompt: 'Saya tidur pukul 9 tepat malam hari.',
-            emoji: '🕘',
-            sentence: 'I go to bed at nine ___ at night.',
-            audioText: 'I go to bed at nine o\'clock at night.',
-            choices: ['o\'clock', 'half past', 'morning', 'noon'],
-            answer: 'o\'clock',
-            hint: 'Untuk jam tepat gunakan o\'clock.',
-            explanation: 'Nine o\'clock = pukul sembilan tepat.'
+            prompt: 'Preposition Puzzle: Bola berada DI ANTARA dua kotak.',
+            emoji: '⚽',
+            sentence: 'The ball is ___ the red box and the blue box.',
+            audioText: 'The ball is between the red box and the blue box.',
+            choices: ['between', 'in', 'on', 'under'],
+            answer: 'between',
+            hint: 'Di antara dua benda = between.',
+            explanation: 'Between = di antara.'
           },
           {
             type: 'word-scramble',
-            prompt: 'Susun kalimat: "Dia mandi di pagi hari."',
-            emoji: '🚿',
-            target: ['She', 'takes', 'a', 'bath'],
-            audioText: 'She takes a bath.',
-            hint: 'Mulai dengan "She takes..."',
-            explanation: 'She takes a bath = Dia mandi.'
+            prompt: 'Susun kalimat posisi: "Tas itu di sebelah meja."',
+            emoji: '🎒',
+            target: ['The', 'bag', 'is', 'next', 'to', 'the', 'desk'],
+            audioText: 'The bag is next to the desk.',
+            hint: 'Mulai dengan "The bag is..."',
+            explanation: 'The bag is next to the desk.'
+          },
+          {
+            type: 'fill-blank',
+            prompt: 'Preposition Puzzle: Anak itu bersembunyi DI BELAKANG pohon.',
+            emoji: '🌳',
+            sentence: 'Doni is hiding ___ the big tree.',
+            audioText: 'Doni is hiding behind the big tree.',
+            choices: ['behind', 'in', 'on', 'under'],
+            answer: 'behind',
+            hint: 'Di belakang = behind.',
+            explanation: 'Behind = di belakang.'
           }
         ]
       },
       {
         id: 'k4-p2',
         number: 2,
-        title: 'Profesi & Tempat Umum',
-        enTitle: 'Jobs & Public Places',
-        icon: '🩺',
+        title: 'Descriptive Text',
+        enTitle: 'Complete & Read Short Paragraphs',
+        icon: '📝',
         vocab: [
-          { en: 'Doctor', id: 'Dokter', emoji: '🩺', example: 'A doctor works in a hospital.' },
-          { en: 'Teacher', id: 'Guru', emoji: '👩‍🏫', example: 'A teacher works at school.' },
-          { en: 'Hospital', id: 'Rumah sakit', emoji: '🏥', example: 'She goes to the hospital.' },
-          { en: 'Library', id: 'Perpustakaan', emoji: '📚', example: 'We read books in the library.' },
-          { en: 'Chef', id: 'Koki', emoji: '👨‍🍳', example: 'A chef cooks in a restaurant.' }
+          { en: 'Fluffy', id: 'Berbulu lembut', emoji: '🐇', example: 'My rabbit has fluffy fur.' },
+          { en: 'Long ears', id: 'Telinga panjang', emoji: '🐰', example: 'It has two long ears.' },
+          { en: 'Clean', id: 'Bersih', emoji: '✨', example: 'Our classroom is clean.' },
+          { en: 'Spacious', id: 'Luas', emoji: '🏫', example: 'The school yard is spacious.' },
+          { en: 'Friendly', id: 'Ramah', emoji: '😊', example: 'My neighbor is friendly.' }
         ],
         questions: [
           {
-            type: 'fill-blank',
-            prompt: 'Di manakah seorang dokter bekerja?',
-            emoji: '🏥',
-            sentence: 'A doctor works in a ___.',
-            audioText: 'A doctor works in a hospital.',
-            choices: ['hospital', 'school', 'library', 'market'],
-            answer: 'hospital',
-            hint: 'Rumah sakit = hospital.',
-            explanation: 'A doctor works in a hospital.'
+            type: 'mini-reading',
+            prompt: 'Bacalah teks deskriptif pendek tentang kelinci Rani!',
+            passageTitle: 'My Cute Rabbit 🐰',
+            passage: 'I have a pet rabbit named Snowy. It has white fluffy fur, two long ears, and bright red eyes. Snowy loves eating fresh carrots every morning. It sleeps in a clean cage next to my bedroom.',
+            audioText: 'I have a pet rabbit named Snowy. It has white fluffy fur, two long ears, and bright red eyes. Snowy loves eating fresh carrots every morning.',
+            question: 'What color is Snowy\'s fur?',
+            choices: ['White', 'Black', 'Brown', 'Grey'],
+            answer: 'White',
+            hint: 'Lihat kalimat kedua pada paragraf.',
+            explanation: 'Snowy memiliki bulu putih lembut (white fluffy fur).'
           },
           {
-            type: 'fill-blank',
-            prompt: 'Siapakah yang mengajar siswa di sekolah?',
-            emoji: '👩‍🏫',
-            sentence: 'A ___ teaches students at school.',
-            audioText: 'A teacher teaches students at school.',
-            choices: ['chef', 'teacher', 'pilot', 'farmer'],
-            answer: 'teacher',
-            hint: 'Guru = teacher.',
-            explanation: 'Teacher = Guru.'
-          },
-          {
-            type: 'match-pair',
-            prompt: 'Pasangkan profesi dengan tempat kerjanya!',
-            pairs: [
-              { left: 'Doctor', leftAudio: 'Doctor', right: '🏥 Hospital' },
-              { left: 'Teacher', leftAudio: 'Teacher', right: '🏫 School' },
-              { left: 'Chef', leftAudio: 'Chef', right: '🍽️ Restaurant' }
+            type: 'mini-reading',
+            prompt: 'Lanjutkan membaca teks deskriptif "My Cute Rabbit"!',
+            passageTitle: 'My Cute Rabbit 🐰',
+            passage: 'I have a pet rabbit named Snowy. It has white fluffy fur, two long ears, and bright red eyes. Snowy loves eating fresh carrots every morning. It sleeps in a clean cage next to my bedroom.',
+            audioText: 'It sleeps in a clean cage next to my bedroom.',
+            question: 'Where does Snowy sleep?',
+            choices: [
+              'In a clean cage next to the bedroom',
+              'Under the kitchen table',
+              'In the school library',
+              'On the roof'
             ],
-            hint: 'Ingat tempat kerja masing-masing profesi.',
-            explanation: 'Cocok semua! Doctor-Hospital, Teacher-School, Chef-Restaurant.'
+            answer: 'In a clean cage next to the bedroom',
+            hint: 'Lihat kalimat terakhir paragraf.',
+            explanation: 'Snowy tidur di kandang bersih di sebelah kamar tidur.'
+          },
+          {
+            type: 'fill-blank',
+            prompt: 'Lengkapi paragraf deskriptif tentang gajah!',
+            emoji: '🐘',
+            sentence: 'An elephant is a very ___ animal. It has a long trunk and wide ears.',
+            audioText: 'An elephant is a very big animal.',
+            choices: ['big', 'tiny', 'thin', 'short'],
+            answer: 'big',
+            hint: 'Gajah adalah hewan yang sangat besar.',
+            explanation: 'Big = besar.'
+          },
+          {
+            type: 'fill-blank',
+            prompt: 'Lengkapi paragraf deskriptif tentang ruang kelas!',
+            emoji: '🏫',
+            sentence: 'My classroom is bright and ___. We sweep the floor every day.',
+            audioText: 'My classroom is bright and clean.',
+            choices: ['clean', 'dirty', 'dark', 'messy'],
+            answer: 'clean',
+            hint: 'Karena disapu setiap hari, kelasnya bersih (clean).',
+            explanation: 'Clean = bersih.'
+          },
+          {
+            type: 'mini-reading',
+            prompt: 'Bacalah deskripsi sekolah berikut!',
+            passageTitle: 'My Favorite Place at School 📚',
+            passage: 'Our school library is on the second floor. It is quiet, cool, and spacious. There are hundreds of colorful storybooks on the wooden shelves. Students sit on soft chairs to read peacefully.',
+            audioText: 'Our school library is on the second floor. It is quiet, cool, and spacious.',
+            question: 'Where is the school library located?',
+            choices: ['On the second floor', 'In the garden', 'Behind the canteen', 'Under the stairs'],
+            answer: 'On the second floor',
+            hint: 'Baca kalimat pertama.',
+            explanation: 'Perpustakaan berada di lantai dua (on the second floor).'
+          },
+          {
+            type: 'fill-blank',
+            prompt: 'Lengkapi kalimat deskripsi tentang jerapah!',
+            emoji: '🦒',
+            sentence: 'A giraffe has a very ___ neck to reach tall leaves.',
+            audioText: 'A giraffe has a very long neck.',
+            choices: ['long', 'short', 'round', 'square'],
+            answer: 'long',
+            hint: 'Leher jerapah sangat panjang (long).',
+            explanation: 'Long neck = leher panjang.'
           },
           {
             type: 'word-scramble',
-            prompt: 'Susun kalimat: "Kami membaca buku di perpustakaan."',
-            emoji: '📚',
-            target: ['We', 'read', 'books', 'in', 'the', 'library'],
-            audioText: 'We read books in the library.',
-            hint: 'Mulai dengan "We read books..."',
-            explanation: 'We read books in the library.'
-          },
-          {
-            type: 'fill-blank',
-            prompt: 'Tempat meminjam dan membaca banyak buku adalah...',
-            emoji: '📖',
-            sentence: 'You must be quiet in the ___.',
-            audioText: 'You must be quiet in the library.',
-            choices: ['library', 'playground', 'zoo', 'stadium'],
-            answer: 'library',
-            hint: 'Perpustakaan = library.',
-            explanation: 'Library = Perpustakaan.'
-          },
-          {
-            type: 'fill-blank',
-            prompt: 'Siapakah yang mengemudikan pesawat terbang?',
-            emoji: '👨‍✈️',
-            sentence: 'A ___ flies an airplane.',
-            audioText: 'A pilot flies an airplane.',
-            choices: ['pilot', 'doctor', 'chef', 'teacher'],
-            answer: 'pilot',
-            hint: 'Pengemudi pesawat disebut pilot.',
-            explanation: 'Pilot = Pilot pesawat terbang.'
-          },
-          {
-            type: 'fill-blank',
-            prompt: 'Di manakah petani menanam padi?',
-            emoji: '🌾',
-            sentence: 'A farmer grows rice in the ___.',
-            audioText: 'A farmer grows rice in the rice field.',
-            choices: ['rice field', 'hospital', 'library', 'bank'],
-            answer: 'rice field',
-            hint: 'Sawah = rice field.',
-            explanation: 'Rice field = Sawah.'
+            prompt: 'Susun kalimat deskriptif: "Kelinci itu punya telinga panjang."',
+            emoji: '🐰',
+            target: ['The', 'rabbit', 'has', 'long', 'ears'],
+            audioText: 'The rabbit has long ears.',
+            hint: 'Mulai dengan "The rabbit has..."',
+            explanation: 'The rabbit has long ears.'
           }
         ]
       },
       {
         id: 'k4-p3',
         number: 3,
-        title: 'Transportasi & Arah',
-        enTitle: 'Transportation & Directions',
-        icon: '🚌',
+        title: 'Instructions & Giving Info',
+        enTitle: 'Simple Instructions & Information',
+        icon: '🧭',
         vocab: [
-          { en: 'Bus', id: 'Bus', emoji: '🚌', example: 'I go to school by bus.' },
-          { en: 'Train', id: 'Kereta api', emoji: '🚆', example: 'The train is very fast.' },
           { en: 'Turn left', id: 'Belok kiri', emoji: '⬅️', example: 'Turn left at the corner.' },
           { en: 'Turn right', id: 'Belok kanan', emoji: '➡️', example: 'Turn right after the bank.' },
-          { en: 'Go straight', id: 'Jalan lurus', emoji: '⬆️', example: 'Go straight for 100 meters.' }
+          { en: 'Go straight', id: 'Jalan lurus', emoji: '⬆️', example: 'Go straight ahead.' },
+          { en: 'Wash your hands', id: 'Cuci tanganmu', emoji: '🧼', example: 'Wash your hands with soap.' },
+          { en: 'Excuse me', id: 'Permisi', emoji: '🙋', example: 'Excuse me, where is the canteen?' }
         ],
         questions: [
           {
+            type: 'step-order',
+            prompt: 'Ikuti instruksi langkah demi langkah: Cara meminjam buku di perpustakaan!',
+            emoji: '📚',
+            steps: [
+              'Enter the library quietly',
+              'Choose a storybook from the shelf',
+              'Show the book to the librarian',
+              'Say thank you and leave'
+            ],
+            audioText: 'Enter the library quietly, choose a storybook, show it to the librarian, and say thank you.',
+            hint: 'Masuk dengan tenang → pilih buku → tunjukkan ke pustakawan → ucapkan terima kasih.',
+            explanation: 'Urutan langkah meminjam buku sudah tepat!'
+          },
+          {
+            type: 'dialog-chat',
+            prompt: 'Asking & Giving Information: Seseorang bertanya letak kantin.',
+            dialogue: [
+              { speaker: 'Siswa Baru', avatar: '🎒', text: 'Excuse me, where is the school canteen?' },
+              { speaker: 'Kamu', avatar: '🧭', text: '___' }
+            ],
+            audioText: 'Excuse me, where is the school canteen?',
+            choices: [
+              'Go straight and turn right. It is next to the garden.',
+              'My rabbit has white fur.',
+              'I am ten years old.',
+              'It is raining today.'
+            ],
+            answer: 'Go straight and turn right. It is next to the garden.',
+            hint: 'Berikan informasi arah menuju kantin.',
+            explanation: 'Memberi petunjuk arah dengan jelas dan sopan.'
+          },
+          {
             type: 'fill-blank',
-            prompt: 'Kendaraan yang berjalan di rel adalah...',
-            emoji: '🚆',
-            sentence: 'We travel to Surabaya by ___.',
-            audioText: 'We travel to Surabaya by train.',
-            choices: ['train', 'boat', 'bicycle', 'plane'],
-            answer: 'train',
-            hint: 'Kereta api = train.',
-            explanation: 'Train = Kereta api.'
+            prompt: 'Lengkapi instruksi kebersihan sebelum makan!',
+            emoji: '🧼',
+            sentence: 'Please ___ your hands with soap before eating.',
+            audioText: 'Please wash your hands with soap before eating.',
+            choices: ['wash', 'throw', 'jump', 'sleep'],
+            answer: 'wash',
+            hint: 'Mencuci tangan = wash your hands.',
+            explanation: 'Wash your hands = cuci tanganmu.'
           },
           {
             type: 'match-pair',
-            prompt: 'Pasangkan petunjuk arah berikut!',
+            prompt: 'Pasangkan instruksi arah berikut!',
             pairs: [
               { left: 'Turn left', leftAudio: 'Turn left', right: '⬅️ Belok kiri' },
               { left: 'Turn right', leftAudio: 'Turn right', right: '➡️ Belok kanan' },
               { left: 'Go straight', leftAudio: 'Go straight', right: '⬆️ Jalan lurus' }
             ],
             hint: 'Left = kiri, Right = kanan, Straight = lurus.',
-            explanation: 'Arah perjalananmu tepat sekali!'
+            explanation: 'Arahmu tepat semua!'
           },
           {
-            type: 'word-scramble',
-            prompt: 'Susun kalimat: "Saya pergi ke sekolah naik bus."',
-            emoji: '🚌',
-            target: ['I', 'go', 'to', 'school', 'by', 'bus'],
-            audioText: 'I go to school by bus.',
-            hint: 'Gunakan "by bus" di akhir kalimat.',
-            explanation: 'I go to school by bus.'
-          },
-          {
-            type: 'fill-blank',
-            prompt: 'Kendaraan yang terbang di udara adalah...',
-            emoji: '✈️',
-            sentence: 'A pilot flies an ___.',
-            audioText: 'A pilot flies an airplane.',
-            choices: ['airplane', 'ship', 'truck', 'train'],
-            answer: 'airplane',
-            hint: 'Pesawat terbang = airplane.',
-            explanation: 'Airplane = Pesawat terbang.'
-          },
-          {
-            type: 'fill-blank',
-            prompt: 'Tanda panah menunjuk ke kanan ➡️. Artinya...',
-            emoji: '➡️',
-            sentence: 'Please ___ at the traffic light.',
-            audioText: 'Please turn right at the traffic light.',
-            choices: ['turn right', 'turn left', 'stop', 'go back'],
-            answer: 'turn right',
-            hint: 'Kanan = right.',
-            explanation: 'Turn right = Belok kanan.'
+            type: 'dialog-chat',
+            prompt: 'Asking Information: Kamu ingin tahu kapan lomba menggambar dimulai.',
+            dialogue: [
+              { speaker: 'Kamu', avatar: '🧭', text: '___' },
+              { speaker: 'Guru', avatar: '👩‍🏫', text: 'It starts at eight o\'clock on Saturday.' }
+            ],
+            audioText: 'It starts at eight o\'clock on Saturday.',
+            choices: [
+              'When does the drawing contest start?',
+              'Where is your pencil?',
+              'Do you like bananas?',
+              'What color is the sky?'
+            ],
+            answer: 'When does the drawing contest start?',
+            hint: 'Guru menjawab waktu (jam & hari), jadi gunakan kata tanya "When".',
+            explanation: 'When...? = Kapan...?'
           },
           {
             type: 'fill-blank',
-            prompt: 'Kendaraan besar yang menyeberangi lautan adalah...',
-            emoji: '🚢',
-            sentence: 'We cross the sea by ___.',
-            audioText: 'We cross the sea by ship.',
-            choices: ['ship', 'bicycle', 'bus', 'train'],
-            answer: 'ship',
-            hint: 'Kapal laut = ship.',
-            explanation: 'Ship = Kapal laut.'
+            prompt: 'Instruksi di perpustakaan agar tidak berisik:',
+            emoji: '🤫',
+            sentence: 'Please keep ___ in the library.',
+            audioText: 'Please keep quiet in the library.',
+            choices: ['quiet', 'loud', 'fast', 'dirty'],
+            answer: 'quiet',
+            hint: 'Tenang / tidak berisik = quiet.',
+            explanation: 'Keep quiet = harap tenang.'
           }
         ]
       }
@@ -1258,12 +1292,12 @@ window.ISLANDS = [
   },
 
   // =========================================================================
-  // KELAS 5 (FASE C) - PULAU BINTANG
+  // KELAS 5 — NARRATIVE & FUNCTIONAL TEXTS (PULAU BINTANG · 20 SOAL)
   // =========================================================================
   {
     id: 'bintang',
     grade: 5,
-    phase: 'Fase C',
+    phase: 'Narrative & Functional Texts',
     name: 'Pulau Bintang',
     icon: '✨',
     badgeName: 'Stempel Bintang',
@@ -1278,200 +1312,117 @@ window.ISLANDS = [
       soft: '#ede9fe',
       border: '#ddd6fe'
     },
-    description: 'Kuasai tenses dasar (Present Continuous, Past Tense) dan perbandingan!',
+    description: 'Pelajari Narrative Text, Simple Past Tense, Comparisons, Asking Permission, dan pesan singkat!',
     posts: [
       {
         id: 'k5-p1',
         number: 1,
-        title: 'Cuaca & Kegiatan Sekarang',
-        enTitle: 'Weather & Present Continuous',
-        icon: '🌦️',
+        title: 'Narrative Text & Past Tense',
+        enTitle: 'Stories & Simple Past Tense',
+        icon: '📖',
         vocab: [
-          { en: 'Sunny', id: 'Cerah', emoji: '☀️', example: 'It is sunny today.' },
-          { en: 'Rainy', id: 'Hujan', emoji: '🌧️', example: 'Bring an umbrella, it is rainy.' },
-          { en: 'Windy', id: 'Berangin', emoji: '🌬️', example: 'It is windy outside.' },
-          { en: 'Reading', id: 'Sedang membaca', emoji: '📖', example: 'She is reading a story.' },
-          { en: 'Playing', id: 'Sedang bermain', emoji: '🎮', example: 'They are playing together.' }
+          { en: 'Once upon a time', id: 'Pada zaman dahulu', emoji: '📜', example: 'Once upon a time, there lived a kind mouse deer.' },
+          { en: 'Went', id: 'Pergi (V2)', emoji: '🧳', example: 'I went to the beach yesterday.' },
+          { en: 'Helped', id: 'Menolong (V2)', emoji: '🤝', example: 'The mouse helped the lion.' },
+          { en: 'Ate', id: 'Makan (V2)', emoji: '🍽️', example: 'He ate satay last night.' },
+          { en: 'Yesterday', id: 'Kemarin', emoji: '📅', example: 'We visited the museum yesterday.' }
         ],
         questions: [
           {
-            type: 'fill-blank',
-            prompt: 'Gunakan Present Continuous (is/am/are + V-ing)!',
-            emoji: '📖',
-            sentence: 'Sinta ___ reading a book right now.',
-            audioText: 'Sinta is reading a book right now.',
-            choices: ['is', 'are', 'am', 'were'],
-            answer: 'is',
-            hint: 'Sinta (1 orang / she) berpasangan dengan "is".',
-            explanation: 'Subjek tunggal (Sinta/She) menggunakan "is + V-ing".'
+            type: 'mini-reading',
+            prompt: 'Bacalah cuplikan Narrative Text berikut!',
+            passageTitle: 'The Ant and the Dove 🕊️',
+            passage: 'One hot day, a little ant fell into a river. A kind dove saw the ant and dropped a green leaf into the water. The ant climbed onto the leaf and safely reached the river bank. The ant thanked the dove.',
+            audioText: 'One hot day, a little ant fell into a river. A kind dove saw the ant and dropped a green leaf into the water.',
+            question: 'How did the dove save the ant?',
+            choices: [
+              'By dropping a green leaf into the water',
+              'By calling a big elephant',
+              'By swimming in the river',
+              'By giving the ant some food'
+            ],
+            answer: 'By dropping a green leaf into the water',
+            hint: 'Lihat kalimat kedua pada cerita.',
+            explanation: 'Burung merpati menjatuhkan daun hijau ke air (dropped a green leaf).'
           },
           {
             type: 'fill-blank',
-            prompt: 'Di luar sedang hujan deras. Bawa payung!',
-            emoji: '🌧️',
-            sentence: 'It is ___ today. Take your umbrella!',
-            audioText: 'It is rainy today. Take your umbrella!',
-            choices: ['rainy', 'sunny', 'dry', 'hot'],
-            answer: 'rainy',
-            hint: 'Cuaca hujan = rainy.',
-            explanation: 'Rainy = Hujan.'
-          },
-          {
-            type: 'word-scramble',
-            prompt: 'Susun kalimat: "Mereka sedang bermain sepak bola."',
-            emoji: '⚽',
-            target: ['They', 'are', 'playing', 'football', 'now'],
-            audioText: 'They are playing football now.',
-            hint: 'They berpasangan dengan "are".',
-            explanation: 'They are playing football now.'
+            prompt: 'Identifikasi Past Tense! Pilih Verb 2 dari "go":',
+            emoji: '🏖️',
+            sentence: 'Last Sunday, my family ___ to the beach.',
+            audioText: 'Last Sunday, my family went to the beach.',
+            choices: ['went', 'go', 'goes', 'going'],
+            answer: 'went',
+            hint: 'Last Sunday = lampau; Verb 2 dari go adalah went.',
+            explanation: 'Go → Went (Simple Past Tense).'
           },
           {
             type: 'fill-blank',
-            prompt: 'Pilih bentuk kata kerja sedang berlangsung!',
-            emoji: '🍳',
-            sentence: 'My mother is ___ soup in the kitchen.',
-            audioText: 'My mother is cooking soup in the kitchen.',
-            choices: ['cook', 'cooks', 'cooking', 'cooked'],
-            answer: 'cooking',
-            hint: 'Setelah "is" untuk kegiatan sekarang, tambahkan -ing.',
-            explanation: 'is + cooking = sedang memasak.'
+            prompt: 'Identifikasi Past Tense! Pilih Verb 2 untuk "visit":',
+            emoji: '👵',
+            sentence: 'We ___ our grandmother two days ago.',
+            audioText: 'We visited our grandmother two days ago.',
+            choices: ['visited', 'visit', 'visiting', 'visits'],
+            answer: 'visited',
+            hint: 'Regular verb visit + -ed = visited.',
+            explanation: 'Visit → Visited.'
           },
           {
             type: 'match-pair',
-            prompt: 'Pasangkan cuaca dengan gambarnya!',
+            prompt: 'Pasangkan kata kerja V1 (sekarang) dengan V2 (lampau)!',
             pairs: [
-              { left: 'Sunny', leftAudio: 'Sunny', right: '☀️ Cerah' },
-              { left: 'Rainy', leftAudio: 'Rainy', right: '🌧️ Hujan' },
-              { left: 'Windy', leftAudio: 'Windy', right: '🌬️ Berangin' }
+              { left: 'See', leftAudio: 'See', right: 'Saw' },
+              { left: 'Eat', leftAudio: 'Eat', right: 'Ate' },
+              { left: 'Help', leftAudio: 'Help', right: 'Helped' }
             ],
-            hint: 'Sun = matahari, Rain = hujan, Wind = angin.',
-            explanation: 'Hebat! Kosakata cuacamu sudah mantap.'
-          },
-          {
-            type: 'fill-blank',
-            prompt: 'Pilih to be yang tepat untuk subjek "I"!',
-            emoji: '📝',
-            sentence: 'I ___ doing my homework right now.',
-            audioText: 'I am doing my homework right now.',
-            choices: ['am', 'is', 'are', 'was'],
-            answer: 'am',
-            hint: 'Subjek "I" selalu berpasangan dengan "am" di Present Continuous.',
-            explanation: 'I am doing = Saya sedang mengerjakan.'
+            hint: 'See-Saw, Eat-Ate, Help-Helped.',
+            explanation: 'Keren! Kamu hafal bentuk Past Tense.'
           },
           {
             type: 'word-scramble',
-            prompt: 'Susun kalimat: "Hari ini cuacanya cerah."',
-            emoji: '☀️',
-            target: ['It', 'is', 'sunny', 'today'],
-            audioText: 'It is sunny today.',
-            hint: 'Mulai dengan "It is..."',
-            explanation: 'It is sunny today = Hari ini cerah.'
+            prompt: 'Susun kalimat lampau: "Semut itu berterima kasih kepada merpati."',
+            emoji: '🕊️',
+            target: ['The', 'ant', 'thanked', 'the', 'dove'],
+            audioText: 'The ant thanked the dove.',
+            hint: 'Mulai dengan "The ant thanked..."',
+            explanation: 'The ant thanked the dove.'
+          },
+          {
+            type: 'fill-blank',
+            prompt: 'Kata kerja lampau (Verb 2) dari "buy" (membeli) adalah...',
+            emoji: '🚲',
+            sentence: 'My father ___ a new bicycle yesterday.',
+            audioText: 'My father bought a new bicycle yesterday.',
+            choices: ['bought', 'buy', 'buys', 'buying'],
+            answer: 'bought',
+            hint: 'Buy adalah irregular verb; Verb 2-nya bought.',
+            explanation: 'Buy → Bought.'
+          },
+          {
+            type: 'fill-blank',
+            prompt: 'Kalimat pembuka khas Narrative Text (dongeng) adalah...',
+            emoji: '📜',
+            sentence: '___, there lived a clever mouse deer in the forest.',
+            audioText: 'Once upon a time, there lived a clever mouse deer in the forest.',
+            choices: ['Once upon a time', 'Tomorrow morning', 'Right now', 'Next week'],
+            answer: 'Once upon a time',
+            hint: 'Artinya "Pada zaman dahulu kala".',
+            explanation: 'Once upon a time adalah pembuka klasik cerita naratif.'
           }
         ]
       },
       {
         id: 'k5-p2',
         number: 2,
-        title: 'Cerita Liburan Lalu',
-        enTitle: 'Simple Past Tense',
-        icon: '🏖️',
-        vocab: [
-          { en: 'Went', id: 'Pergi (lampau)', emoji: '🧳', example: 'I went to the beach yesterday.' },
-          { en: 'Visited', id: 'Mengunjungi (lampau)', emoji: '🏛️', example: 'We visited Grandma last week.' },
-          { en: 'Ate', id: 'Makan (lampau)', emoji: '🍽️', example: 'He ate satay last night.' },
-          { en: 'Yesterday', id: 'Kemarin', emoji: '📅', example: 'It rained yesterday.' },
-          { en: 'Last week', id: 'Minggu lalu', emoji: '🗓️', example: 'I swam last week.' }
-        ],
-        questions: [
-          {
-            type: 'fill-blank',
-            prompt: 'Kejadian terjadi KEMARIN (yesterday). Pilih kata kerja bentuk ke-2!',
-            emoji: '🏖️',
-            sentence: 'I ___ to the beach yesterday.',
-            audioText: 'I went to the beach yesterday.',
-            choices: ['go', 'goes', 'went', 'going'],
-            answer: 'went',
-            hint: 'Bentuk lampau (Verb 2) dari "go" adalah "went".',
-            explanation: 'Go → Went (pergi di waktu lampau).'
-          },
-          {
-            type: 'fill-blank',
-            prompt: 'Pilih Verb 2 untuk menceritakan liburan minggu lalu!',
-            emoji: '👵',
-            sentence: 'We ___ our grandmother last week.',
-            audioText: 'We visited our grandmother last week.',
-            choices: ['visit', 'visited', 'visiting', 'visits'],
-            answer: 'visited',
-            hint: 'Regular verb "visit" ditambah akhiran -ed.',
-            explanation: 'Visit → Visited.'
-          },
-          {
-            type: 'word-scramble',
-            prompt: 'Susun kalimat lampau: "Dia makan apel kemarin."',
-            emoji: '🍎',
-            target: ['He', 'ate', 'an', 'apple', 'yesterday'],
-            audioText: 'He ate an apple yesterday.',
-            hint: 'Verb 2 dari "eat" adalah "ate".',
-            explanation: 'He ate an apple yesterday.'
-          },
-          {
-            type: 'match-pair',
-            prompt: 'Pasangkan kata kerja sekarang (V1) dengan lampau (V2)!',
-            pairs: [
-              { left: 'Go', leftAudio: 'Go', right: 'Went' },
-              { left: 'Eat', leftAudio: 'Eat', right: 'Ate' },
-              { left: 'Play', leftAudio: 'Play', right: 'Played' }
-            ],
-            hint: 'Go-Went, Eat-Ate, Play-Played.',
-            explanation: 'Keren! Kamu mulai mahir Simple Past Tense.'
-          },
-          {
-            type: 'fill-blank',
-            prompt: 'Lengkapi keterangan waktu lampau!',
-            emoji: '📅',
-            sentence: 'She watched a movie ___.',
-            audioText: 'She watched a movie last night.',
-            choices: ['last night', 'tomorrow', 'next week', 'now'],
-            answer: 'last night',
-            hint: 'Watched adalah kata kerja lampau, jadi waktunya sudah lewat.',
-            explanation: 'Last night = tadi malam (lampau).'
-          },
-          {
-            type: 'fill-blank',
-            prompt: 'Pilih bentuk lampau (Verb 2) untuk "play"!',
-            emoji: '⚽',
-            sentence: 'They ___ football in the yard yesterday.',
-            audioText: 'They played football in the yard yesterday.',
-            choices: ['play', 'plays', 'played', 'playing'],
-            answer: 'played',
-            hint: 'Play + -ed = played.',
-            explanation: 'Played = bermain (lampau).'
-          },
-          {
-            type: 'fill-blank',
-            prompt: 'Bentuk lampau (Verb 2) dari "buy" (membeli) adalah...',
-            emoji: '🚲',
-            sentence: 'My father ___ a new bicycle last month.',
-            audioText: 'My father bought a new bicycle last month.',
-            choices: ['buy', 'buys', 'bought', 'buying'],
-            answer: 'bought',
-            hint: 'Buy adalah irregular verb; Verb 2-nya adalah bought.',
-            explanation: 'Buy → Bought (membeli di waktu lampau).'
-          }
-        ]
-      },
-      {
-        id: 'k5-p3',
-        number: 3,
-        title: 'Perbandingan',
-        enTitle: 'Comparative & Superlative',
+        title: 'Comparisons',
+        enTitle: 'Comparing Objects & People',
         icon: '🦒',
         vocab: [
           { en: 'Bigger', id: 'Lebih besar', emoji: '🐘', example: 'An elephant is bigger than a cat.' },
           { en: 'Taller', id: 'Lebih tinggi', emoji: '🦒', example: 'A giraffe is taller than a horse.' },
           { en: 'Faster', id: 'Lebih cepat', emoji: '🐆', example: 'A cheetah is faster than a turtle.' },
-          { en: 'The biggest', id: 'Paling besar', emoji: '🐋', example: 'The blue whale is the biggest animal.' },
-          { en: 'The best', id: 'Terbaik', emoji: '🏆', example: 'You are the best!' }
+          { en: 'More expensive', id: 'Lebih mahal', emoji: '💎', example: 'A car is more expensive than a bike.' },
+          { en: 'The best', id: 'Terbaik', emoji: '🏆', example: 'This is the best story.' }
         ],
         questions: [
           {
@@ -1480,63 +1431,170 @@ window.ISLANDS = [
             emoji: '🐘',
             sentence: 'An elephant is ___ than a cat.',
             audioText: 'An elephant is bigger than a cat.',
-            choices: ['big', 'bigger', 'biggest', 'small'],
+            choices: ['bigger', 'big', 'biggest', 'small'],
             answer: 'bigger',
-            hint: 'Ada kata "than" (daripada), jadi gunakan akhiran -er.',
+            hint: 'Ada kata "than" (daripada), gunakan akhiran -er.',
             explanation: 'Bigger than = lebih besar daripada.'
           },
           {
             type: 'fill-blank',
             prompt: 'Jerapah adalah hewan darat PALING tinggi.',
             emoji: '🦒',
-            sentence: 'The giraffe is ___ land animal.',
-            audioText: 'The giraffe is the tallest land animal.',
-            choices: ['taller', 'tall', 'the tallest', 'more tall'],
+            sentence: 'The giraffe is ___ land animal in the world.',
+            audioText: 'The giraffe is the tallest land animal in the world.',
+            choices: ['the tallest', 'taller', 'tall', 'more tall'],
             answer: 'the tallest',
             hint: 'Paling tinggi = the + tall + est.',
             explanation: 'The tallest = paling tinggi.'
           },
           {
-            type: 'word-scramble',
-            prompt: 'Susun kalimat: "Kereta lebih cepat daripada sepeda."',
-            emoji: '🚆',
-            target: ['A', 'train', 'is', 'faster', 'than', 'a', 'bike'],
-            audioText: 'A train is faster than a bike.',
-            hint: 'Mulai dari "A train is faster..."',
-            explanation: 'A train is faster than a bike.'
+            type: 'fill-blank',
+            prompt: 'Untuk kata sifat panjang (expensive), gunakan "more"!',
+            emoji: '🚗',
+            sentence: 'A car is ___ than a bicycle.',
+            audioText: 'A car is more expensive than a bicycle.',
+            choices: ['more expensive', 'expensiver', 'most expensive', 'expensive'],
+            answer: 'more expensive',
+            hint: 'Lebih mahal = more expensive.',
+            explanation: 'More expensive than = lebih mahal daripada.'
           },
           {
-            type: 'fill-blank',
-            prompt: 'Bentuk superlative (paling baik) dari "good" adalah...',
-            emoji: '🏆',
-            sentence: 'This is ___ cake I have ever tasted!',
-            audioText: 'This is the best cake I have ever tasted!',
-            choices: ['the goodest', 'better', 'the best', 'more good'],
-            answer: 'the best',
-            hint: 'Good → better → the best.',
-            explanation: 'Good (baik), better (lebih baik), the best (terbaik).'
+            type: 'word-scramble',
+            prompt: 'Susun kalimat perbandingan: "Kereta lebih cepat daripada bus."',
+            emoji: '🚆',
+            target: ['A', 'train', 'is', 'faster', 'than', 'a', 'bus'],
+            audioText: 'A train is faster than a bus.',
+            hint: 'Mulai dari "A train is faster..."',
+            explanation: 'A train is faster than a bus.'
           },
           {
             type: 'match-pair',
-            prompt: 'Pasangkan kata sifat perbandingan!',
+            prompt: 'Pasangkan kata perbandingan dengan artinya!',
             pairs: [
-              { left: 'Bigger', leftAudio: 'Bigger', right: '🐘 Lebih besar' },
+              { left: 'Slower', leftAudio: 'Slower', right: '🐢 Lebih lambat' },
               { left: 'Taller', leftAudio: 'Taller', right: '🦒 Lebih tinggi' },
-              { left: 'Faster', leftAudio: 'Faster', right: '🐆 Lebih cepat' }
+              { left: 'The best', leftAudio: 'The best', right: '🏆 Terbaik' }
             ],
-            hint: 'Akhiran -er berarti "lebih...".',
-            explanation: 'Sempurna! Kamu menaklukkan Pulau Bintang!'
+            hint: 'Slower = lebih lambat, Taller = lebih tinggi, The best = terbaik.',
+            explanation: 'Benar semua!'
           },
           {
             type: 'fill-blank',
-            prompt: 'Kura-kura lebih lambat daripada kelinci.',
+            prompt: 'Bandingkan kura-kura dan kelinci!',
             emoji: '🐢',
             sentence: 'A turtle is ___ than a rabbit.',
             audioText: 'A turtle is slower than a rabbit.',
-            choices: ['slow', 'slower', 'slowest', 'faster'],
+            choices: ['slower', 'faster', 'slowest', 'slow'],
             answer: 'slower',
-            hint: 'Lebih lambat = slow + er.',
+            hint: 'Lebih lambat = slower.',
             explanation: 'Slower than = lebih lambat daripada.'
+          },
+          {
+            type: 'fill-blank',
+            prompt: 'Bentuk paling baik (superlative) dari "good" adalah...',
+            emoji: '🏆',
+            sentence: 'Rina got 100. Her score is ___ in the class.',
+            audioText: 'Her score is the best in the class.',
+            choices: ['the best', 'better', 'the goodest', 'more good'],
+            answer: 'the best',
+            hint: 'Good → better → the best.',
+            explanation: 'The best = terbaik.'
+          }
+        ]
+      },
+      {
+        id: 'k5-p3',
+        number: 3,
+        title: 'Permission & Short Messages',
+        enTitle: 'Asking Permission & Announcements',
+        icon: '📢',
+        vocab: [
+          { en: 'May I...?', id: 'Bolehkah saya...?', emoji: '🙋', example: 'May I go to the restroom?' },
+          { en: 'Sure / Of course', id: 'Tentu saja', emoji: '👍', example: 'Sure, please go ahead.' },
+          { en: 'Announcement', id: 'Pengumuman', emoji: '📢', example: 'Read the school announcement.' },
+          { en: 'Message', id: 'Pesan singkat', emoji: '✉️', example: 'Mom left a short message.' },
+          { en: 'Don\'t forget', id: 'Jangan lupa', emoji: '📌', example: 'Don\'t forget to bring your hat.' }
+        ],
+        questions: [
+          {
+            type: 'dialog-chat',
+            prompt: 'Asking Permission: Kamu ingin izin ke toilet saat pelajaran.',
+            dialogue: [
+              { speaker: 'Kamu', avatar: '🧭', text: '___' },
+              { speaker: 'Guru', avatar: '👩‍🏫', text: 'Yes, you may. Please come back soon.' }
+            ],
+            audioText: 'Yes, you may. Please come back soon.',
+            choices: [
+              'Excuse me, Teacher. May I go to the restroom?',
+              'I went to the zoo yesterday.',
+              'The giraffe is taller than a cat.',
+              'Once upon a time there was a lion.'
+            ],
+            answer: 'Excuse me, Teacher. May I go to the restroom?',
+            hint: 'Untuk meminta izin dengan sopan, gunakan "May I...?"',
+            explanation: 'May I go to the restroom? = Bolehkah saya ke toilet?'
+          },
+          {
+            type: 'dialog-chat',
+            prompt: 'Temanmu minta izin meminjam penghapusmu.',
+            dialogue: [
+              { speaker: 'Dina', avatar: '👧', text: 'Can I borrow your eraser, please?' },
+              { speaker: 'Kamu', avatar: '🧭', text: '___' }
+            ],
+            audioText: 'Can I borrow your eraser, please?',
+            choices: [
+              'Sure, here you are!',
+              'Turn left at the corner.',
+              'It is half past seven.',
+              'I ate noodles last night.'
+            ],
+            answer: 'Sure, here you are!',
+            hint: 'Jawab dengan ramah saat memberi izin.',
+            explanation: 'Sure, here you are! = Tentu, ini dia!'
+          },
+          {
+            type: 'mini-reading',
+            prompt: 'Bacalah Pengumuman Sekolah (Announcement) berikut!',
+            passageTitle: '📢 School Announcement',
+            passage: 'Attention, all fifth-grade students! Tomorrow is Green School Day. Please wear your sports uniform and bring a small plant from home. The activity starts at 07.30 AM in the school yard.',
+            audioText: 'Attention, all fifth-grade students! Tomorrow is Green School Day. Please wear your sports uniform and bring a small plant from home.',
+            question: 'What should the students bring from home?',
+            choices: ['A small plant', 'A musical instrument', 'A storybook', 'A bicycle'],
+            answer: 'A small plant',
+            hint: 'Baca kalimat ketiga pada pengumuman.',
+            explanation: 'Siswa diminta membawa tanaman kecil (a small plant).'
+          },
+          {
+            type: 'mini-reading',
+            prompt: 'Bacalah Pesan Singkat (Short Message) dari Ibu!',
+            passageTitle: '✉️ Short Message from Mom',
+            passage: 'Dear Raka, Mom is going to the market. Lunch is on the dining table. Don\'t forget to wash your hands before eating and finish your homework. Love, Mom.',
+            audioText: 'Dear Raka, Mom is going to the market. Lunch is on the dining table. Don\'t forget to wash your hands before eating.',
+            question: 'Where did Mom put Raka\'s lunch?',
+            choices: ['On the dining table', 'In the bedroom', 'At the market', 'Inside the school bag'],
+            answer: 'On the dining table',
+            hint: 'Lihat kalimat kedua pada pesan singkat.',
+            explanation: 'Makan siang ada di atas meja makan (on the dining table).'
+          },
+          {
+            type: 'word-scramble',
+            prompt: 'Buat pesan singkat: "Jangan lupa membawa bukumu."',
+            emoji: '📌',
+            target: ['Don\'t', 'forget', 'to', 'bring', 'your', 'book'],
+            audioText: 'Don\'t forget to bring your book.',
+            hint: 'Mulai dengan "Don\'t forget..."',
+            explanation: 'Don\'t forget to bring your book.'
+          },
+          {
+            type: 'fill-blank',
+            prompt: 'Lengkapi ungkapan meminta izin meminjam pensil!',
+            emoji: '✏️',
+            sentence: '___ I borrow your ruler for a moment?',
+            audioText: 'May I borrow your ruler for a moment?',
+            choices: ['May', 'Was', 'Did', 'Are'],
+            answer: 'May',
+            hint: 'Kata bantu sopan untuk izin = May.',
+            explanation: 'May I borrow...? = Bolehkah saya meminjam...?'
           }
         ]
       }
@@ -1544,12 +1602,12 @@ window.ISLANDS = [
   },
 
   // =========================================================================
-  // KELAS 6 (FASE C) - PULAU MAHKOTA
+  // KELAS 6 — MIXED SKILLS & GRAMMAR (PULAU MAHKOTA · 20 SOAL)
   // =========================================================================
   {
     id: 'mahkota',
     grade: 6,
-    phase: 'Fase C',
+    phase: 'Mixed Skills & Grammar',
     name: 'Pulau Mahkota',
     icon: '👑',
     badgeName: 'Mahkota Master',
@@ -1564,231 +1622,222 @@ window.ISLANDS = [
       soft: '#ffe4e6',
       border: '#fecdd3'
     },
-    description: 'Tantangan akhir Kelas 6: rencana masa depan, bacaan pendek, dan dialog!',
+    description: 'Tantangan puncak Kelas 6: Mixed Tenses, Procedure Text, Grammar Dasar, dan Functional Dialogues!',
     posts: [
       {
         id: 'k6-p1',
         number: 1,
-        title: 'Rencana Masa Depan',
-        enTitle: 'Future Plans (Will / Going to)',
-        icon: '🚀',
+        title: 'Mixed Tenses & Grammar',
+        enTitle: 'Present, Continuous, Past & Future',
+        icon: '⚡',
         vocab: [
-          { en: 'Will', id: 'Akan', emoji: '✨', example: 'I will study hard.' },
-          { en: 'Going to', id: 'Akan (sudah direncanakan)', emoji: '🗺️', example: 'We are going to camp.' },
-          { en: 'Tomorrow', id: 'Besok', emoji: '🌅', example: 'She will visit Bali tomorrow.' },
-          { en: 'Next month', id: 'Bulan depan', emoji: '📆', example: 'We will graduate next month.' },
-          { en: 'Dream', id: 'Cita-cita / Mimpi', emoji: '🚀', example: 'My dream is to be a scientist.' }
+          { en: 'Every day', id: 'Setiap hari (Simple Present)', emoji: '🔁', example: 'She studies every day.' },
+          { en: 'Right now', id: 'Sekarang (Present Continuous)', emoji: '⏱️', example: 'He is reading right now.' },
+          { en: 'Yesterday', id: 'Kemarin (Simple Past)', emoji: '⏮️', example: 'We went there yesterday.' },
+          { en: 'Tomorrow', id: 'Besok (Simple Future)', emoji: '🚀', example: 'I will visit Bali tomorrow.' },
+          { en: 'Going to', id: 'Akan (Rencana)', emoji: '🗺️', example: 'We are going to camp.' }
         ],
         questions: [
           {
             type: 'fill-blank',
-            prompt: 'Lengkapi kalimat rencana untuk besok!',
-            emoji: '✈️',
-            sentence: 'My family ___ visit Yogyakarta tomorrow.',
-            audioText: 'My family will visit Yogyakarta tomorrow.',
-            choices: ['will', 'did', 'was', 'were'],
-            answer: 'will',
-            hint: 'Besok (tomorrow) adalah masa depan, gunakan "will".',
-            explanation: 'Will + Verb 1 digunakan untuk menyatakan rencana masa depan.'
+            prompt: 'Tentukan Tense! Ada kata "every morning" (kebiasaan → Simple Present).',
+            emoji: '🔁',
+            sentence: 'Andi ___ to school by bicycle every morning.',
+            audioText: 'Andi goes to school by bicycle every morning.',
+            choices: ['goes', 'went', 'is going', 'will go'],
+            answer: 'goes',
+            hint: 'Kebiasaan rutin + subjek tunggal (Andi) → Verb 1 + -es (goes).',
+            explanation: 'Simple Present: Andi goes to school every morning.'
           },
           {
             type: 'fill-blank',
-            prompt: 'Lengkapi pola "be + going to"!',
+            prompt: 'Tentukan Tense! Ada kata "right now" (sedang berlangsung → Continuous).',
+            emoji: '⏱️',
+            sentence: 'Listen! The students ___ the national anthem right now.',
+            audioText: 'Listen! The students are singing the national anthem right now.',
+            choices: ['are singing', 'sang', 'sing', 'will sing'],
+            answer: 'are singing',
+            hint: 'Subjek jamak (students) + right now → are + V-ing.',
+            explanation: 'Present Continuous: are singing.'
+          },
+          {
+            type: 'fill-blank',
+            prompt: 'Tentukan Tense! Ada kata "last week" (lampau → Simple Past).',
+            emoji: '⏮️',
+            sentence: 'Our class ___ the science museum last week.',
+            audioText: 'Our class visited the science museum last week.',
+            choices: ['visited', 'visits', 'is visiting', 'will visit'],
+            answer: 'visited',
+            hint: 'Last week = waktu lampau → Verb 2 (visited).',
+            explanation: 'Simple Past: visited.'
+          },
+          {
+            type: 'fill-blank',
+            prompt: 'Tentukan Tense! Ada kata "tomorrow" (masa depan → Simple Future).',
+            emoji: '🚀',
+            sentence: 'My family ___ Yogyakarta tomorrow morning.',
+            audioText: 'My family will visit Yogyakarta tomorrow morning.',
+            choices: ['will visit', 'visited', 'visiting', 'visits'],
+            answer: 'will visit',
+            hint: 'Tomorrow = masa depan → will + Verb 1.',
+            explanation: 'Simple Future: will visit.'
+          },
+          {
+            type: 'fill-blank',
+            prompt: 'Grammar Dasar: Lengkapi pola "be + going to"!',
             emoji: '🏕️',
-            sentence: 'We ___ going to camp next Sunday.',
-            audioText: 'We are going to camp next Sunday.',
-            choices: ['is', 'am', 'are', 'will'],
+            sentence: 'We ___ going to join the scout camp next month.',
+            audioText: 'We are going to join the scout camp next month.',
+            choices: ['are', 'is', 'am', 'was'],
             answer: 'are',
             hint: 'Subjek "We" berpasangan dengan "are".',
-            explanation: 'We are going to camp = Kami akan berkemah.'
+            explanation: 'We are going to join = Kami akan mengikuti.'
+          },
+          {
+            type: 'match-pair',
+            prompt: 'Pasangkan penanda waktu dengan jenis Tense-nya!',
+            pairs: [
+              { left: 'Every day', leftAudio: 'Every day', right: '🔁 Simple Present' },
+              { left: 'Yesterday', leftAudio: 'Yesterday', right: '⏮️ Simple Past' },
+              { left: 'Tomorrow', leftAudio: 'Tomorrow', right: '🚀 Simple Future' }
+            ],
+            hint: 'Every day (rutin), Yesterday (lampau), Tomorrow (masa depan).',
+            explanation: 'Tepat sekali! Kamu menguasai penanda waktu tense.'
           },
           {
             type: 'word-scramble',
-            prompt: 'Susun kalimat: "Saya akan belajar keras untuk ujian."',
+            prompt: 'Susun kalimat Future Tense: "Saya akan belajar keras untuk ujian."',
             emoji: '📚',
             target: ['I', 'will', 'study', 'hard', 'for', 'the', 'exam'],
             audioText: 'I will study hard for the exam.',
             hint: 'Mulai dengan "I will study..."',
             explanation: 'I will study hard for the exam.'
-          },
-          {
-            type: 'fill-blank',
-            prompt: 'Setelah "will", kata kerja kembali ke bentuk dasar (Verb 1)!',
-            emoji: '👩‍🔬',
-            sentence: 'Dina will ___ a great scientist one day.',
-            audioText: 'Dina will become a great scientist one day.',
-            choices: ['become', 'becomes', 'became', 'becoming'],
-            answer: 'become',
-            hint: 'Pilih Verb 1 tanpa tambahan -s atau -ing.',
-            explanation: 'Will + become (Verb 1).'
-          },
-          {
-            type: 'fill-blank',
-            prompt: 'Pilih keterangan waktu masa depan yang tepat!',
-            emoji: '📆',
-            sentence: 'They are going to have a school trip ___.',
-            audioText: 'They are going to have a school trip next month.',
-            choices: ['next month', 'yesterday', 'last year', 'two days ago'],
-            answer: 'next month',
-            hint: 'Are going to = akan terjadi di masa depan.',
-            explanation: 'Next month = bulan depan.'
-          },
-          {
-            type: 'fill-blank',
-            prompt: 'Lengkapi pola "be + going to" untuk subjek She!',
-            emoji: '🗣️',
-            sentence: 'She ___ going to join the English club next week.',
-            audioText: 'She is going to join the English club next week.',
-            choices: ['is', 'am', 'are', 'will'],
-            answer: 'is',
-            hint: 'Subjek "She" berpasangan dengan "is".',
-            explanation: 'She is going to join = Dia akan bergabung.'
-          },
-          {
-            type: 'word-scramble',
-            prompt: 'Susun kalimat: "Kami akan mengunjungi Bali besok."',
-            emoji: '🏝️',
-            target: ['We', 'will', 'visit', 'Bali', 'tomorrow'],
-            audioText: 'We will visit Bali tomorrow.',
-            hint: 'Mulai dari "We will visit..."',
-            explanation: 'We will visit Bali tomorrow.'
           }
         ]
       },
       {
         id: 'k6-p2',
         number: 2,
-        title: 'Bacaan Pendek',
-        enTitle: 'Mini Reading',
-        icon: '📖',
+        title: 'Procedure Text',
+        enTitle: 'Steps & Sequence Connectors',
+        icon: '📋',
         vocab: [
-          { en: 'Environment', id: 'Lingkungan', emoji: '🌿', example: 'Keep our environment clean.' },
-          { en: 'Recycle', id: 'Mendaur ulang', emoji: '♻️', example: 'We recycle plastic bottles.' },
-          { en: 'Plant', id: 'Menanam', emoji: '🌱', example: 'Students plant trees.' },
-          { en: 'Proud', id: 'Bangga', emoji: '🏅', example: 'The teacher is proud of us.' },
-          { en: 'Together', id: 'Bersama-sama', emoji: '🤝', example: 'We work together.' }
+          { en: 'First', id: 'Pertama', emoji: '1️⃣', example: 'First, boil the water.' },
+          { en: 'Next', id: 'Berikutnya', emoji: '2️⃣', example: 'Next, put a tea bag in the cup.' },
+          { en: 'Then', id: 'Kemudian', emoji: '3️⃣', example: 'Then, add some sugar.' },
+          { en: 'Finally', id: 'Akhirnya', emoji: '4️⃣', example: 'Finally, stir well and serve.' },
+          { en: 'Stir', id: 'Aduk', emoji: '🥄', example: 'Stir the tea gently.' },
+          { en: 'Pour', id: 'Tuang', emoji: '🫖', example: 'Pour hot water into the cup.' }
         ],
         questions: [
           {
-            type: 'mini-reading',
-            prompt: 'Bacalah teks pendek berikut dengan cermat!',
-            passageTitle: 'Green School Day 🌱',
-            passage: 'Every Friday morning, sixth-grade students have Green School Day. They clean the school yard, water the flowers, and recycle plastic bottles. Raka and Siti plant three mango trees near the library. Everyone feels happy and proud.',
-            audioText: 'Every Friday morning, sixth-grade students have Green School Day. They clean the school yard, water the flowers, and recycle plastic bottles. Raka and Siti plant three mango trees near the library. Everyone feels happy and proud.',
-            question: 'When do the students have Green School Day?',
-            choices: ['Every Monday morning', 'Every Friday morning', 'Every Sunday afternoon', 'Every Saturday night'],
-            answer: 'Every Friday morning',
-            hint: 'Lihat kalimat pertama pada bacaan.',
-            explanation: 'Teks menyebutkan: "Every Friday morning, sixth-grade students have Green School Day."'
+            type: 'step-order',
+            prompt: 'Susun langkah Procedure Text: "How to Make a Cup of Sweet Tea" 🍵',
+            emoji: '🍵',
+            steps: [
+              'First, put a tea bag into a cup.',
+              'Next, pour hot water into the cup.',
+              'Then, add two spoons of sugar.',
+              'Finally, stir well and serve the tea.'
+            ],
+            audioText: 'First, put a tea bag into a cup. Next, pour hot water. Then, add sugar. Finally, stir well and serve.',
+            hint: 'Perhatikan kata urutannya: First → Next → Then → Finally.',
+            explanation: 'Urutan Procedure Text: First → Next → Then → Finally.'
           },
           {
-            type: 'mini-reading',
-            prompt: 'Jawab pertanyaan berdasarkan bacaan yang sama!',
-            passageTitle: 'Green School Day 🌱',
-            passage: 'Every Friday morning, sixth-grade students have Green School Day. They clean the school yard, water the flowers, and recycle plastic bottles. Raka and Siti plant three mango trees near the library. Everyone feels happy and proud.',
-            audioText: 'Raka and Siti plant three mango trees near the library.',
-            question: 'What do Raka and Siti plant near the library?',
-            choices: ['Three banana trees', 'Five roses', 'Three mango trees', 'Two apple trees'],
-            answer: 'Three mango trees',
-            hint: 'Cari nama Raka and Siti di kalimat ketiga.',
-            explanation: 'Raka and Siti menanam tiga pohon mangga (three mango trees).'
-          },
-          {
-            type: 'mini-reading',
-            prompt: 'Bacalah cerita singkat tentang perjalanan Budi!',
-            passageTitle: 'Budi\'s Bicycle Trip 🚲',
-            passage: 'Last Sunday, Budi rode his bicycle to the city park with his cousin, Andi. They brought sandwiches and orange juice. At the park, they fed the ducks and took many photos. They went home at eleven o\'clock.',
-            audioText: 'Last Sunday, Budi rode his bicycle to the city park with his cousin, Andi. They brought sandwiches and orange juice. At the park, they fed the ducks and took many photos. They went home at eleven o\'clock.',
-            question: 'Who went to the city park with Budi?',
-            choices: ['His teacher', 'His sister', 'His cousin, Andi', 'His father'],
-            answer: 'His cousin, Andi',
-            hint: 'Lihat akhir kalimat pertama.',
-            explanation: 'Budi pergi bersama sepupunya, Andi (his cousin, Andi).'
-          },
-          {
-            type: 'mini-reading',
-            prompt: 'Lanjutkan pemahaman bacaan Budi!',
-            passageTitle: 'Budi\'s Bicycle Trip 🚲',
-            passage: 'Last Sunday, Budi rode his bicycle to the city park with his cousin, Andi. They brought sandwiches and orange juice. At the park, they fed the ducks and took many photos. They went home at eleven o\'clock.',
-            audioText: 'They went home at eleven o\'clock.',
-            question: 'What time did they go home?',
-            choices: ['At nine o\'clock', 'At ten o\'clock', 'At eleven o\'clock', 'At twelve o\'clock'],
-            answer: 'At eleven o\'clock',
-            hint: 'Perhatikan kalimat terakhir pada bacaan.',
-            explanation: 'They went home at eleven o\'clock (pukul 11.00).'
+            type: 'step-order',
+            prompt: 'Susun langkah Procedure Text: "How to Wash Your Hands Properly" 🧼',
+            emoji: '🧼',
+            steps: [
+              'First, wet your hands with clean water.',
+              'Next, apply soap and rub for 20 seconds.',
+              'Then, rinse your hands with water.',
+              'Finally, dry your hands with a clean towel.'
+            ],
+            audioText: 'First, wet your hands. Next, apply soap and rub. Then, rinse with water. Finally, dry with a towel.',
+            hint: 'Basahi tangan → pakai sabun → bilas → keringkan dengan handuk.',
+            explanation: 'Langkah mencuci tangan yang benar!'
           },
           {
             type: 'fill-blank',
-            prompt: 'Apa arti kata "Recycle" dari bacaan Green School Day?',
-            emoji: '♻️',
-            sentence: 'We should ___ plastic bottles to protect the Earth.',
-            audioText: 'We should recycle plastic bottles to protect the Earth.',
-            choices: ['recycle', 'throw away', 'burn', 'hide'],
-            answer: 'recycle',
-            hint: 'Recycle = mendaur ulang.',
-            explanation: 'Recycle berarti mendaur ulang sampah agar ramah lingkungan.'
+            prompt: 'Pilih kata kerja perintah (imperative verb) untuk mengaduk teh!',
+            emoji: '🥄',
+            sentence: 'Finally, ___ the tea with a spoon until the sugar dissolves.',
+            audioText: 'Finally, stir the tea with a spoon.',
+            choices: ['stir', 'cut', 'fry', 'peel'],
+            answer: 'stir',
+            hint: 'Mengaduk = stir.',
+            explanation: 'Stir = mengaduk.'
+          },
+          {
+            type: 'fill-blank',
+            prompt: 'Pilih kata kerja perintah untuk menuang air panas!',
+            emoji: '🫖',
+            sentence: 'Next, ___ the hot water carefully into the glass.',
+            audioText: 'Next, pour the hot water carefully into the glass.',
+            choices: ['pour', 'slice', 'bake', 'wash'],
+            answer: 'pour',
+            hint: 'Menuang = pour.',
+            explanation: 'Pour = menuang.'
           },
           {
             type: 'mini-reading',
-            prompt: 'Bacalah kembali kalimat terakhir teks Green School Day!',
-            passageTitle: 'Green School Day 🌱',
-            passage: 'Every Friday morning, sixth-grade students have Green School Day. They clean the school yard, water the flowers, and recycle plastic bottles. Raka and Siti plant three mango trees near the library. Everyone feels happy and proud.',
-            audioText: 'Everyone feels happy and proud.',
-            question: 'How does everyone feel on Green School Day?',
-            choices: ['Tired and angry', 'Happy and proud', 'Sad and sleepy', 'Cold and hungry'],
-            answer: 'Happy and proud',
-            hint: 'Lihat kalimat paling akhir pada teks.',
-            explanation: 'Everyone feels happy and proud (senang dan bangga).'
+            prompt: 'Bacalah teks prosedur membuat jus jeruk berikut!',
+            passageTitle: '🍊 How to Make Orange Juice',
+            passage: 'Ingredients: 2 fresh oranges, 1 spoon of honey, cold water, and ice cubes. Steps: First, cut the oranges in half. Next, squeeze the oranges to get the juice. Then, mix the juice with cold water and honey. Finally, add ice cubes and enjoy!',
+            audioText: 'First, cut the oranges in half. Next, squeeze the oranges. Then, mix with cold water and honey. Finally, add ice cubes.',
+            question: 'What do we do right after cutting the oranges in half?',
+            choices: [
+              'Squeeze the oranges to get the juice',
+              'Add ice cubes immediately',
+              'Boil the oranges',
+              'Peel a banana'
+            ],
+            answer: 'Squeeze the oranges to get the juice',
+            hint: 'Lihat langkah "Next" setelah "First".',
+            explanation: 'Setelah dipotong dua, peras jeruknya (squeeze the oranges).'
           },
           {
-            type: 'mini-reading',
-            prompt: 'Jawab pertanyaan dari cerita perjalanan Budi!',
-            passageTitle: 'Budi\'s Bicycle Trip 🚲',
-            passage: 'Last Sunday, Budi rode his bicycle to the city park with his cousin, Andi. They brought sandwiches and orange juice. At the park, they fed the ducks and took many photos. They went home at eleven o\'clock.',
-            audioText: 'They brought sandwiches and orange juice.',
-            question: 'What food and drink did Budi and Andi bring?',
-            choices: ['Fried rice and tea', 'Sandwiches and orange juice', 'Noodles and milk', 'Bread and water'],
-            answer: 'Sandwiches and orange juice',
-            hint: 'Lihat kalimat kedua pada teks.',
-            explanation: 'Mereka membawa sandwiches and orange juice.'
+            type: 'match-pair',
+            prompt: 'Pasangkan kata kerja Procedure Text dengan artinya!',
+            pairs: [
+              { left: 'Cut', leftAudio: 'Cut', right: '🔪 Potong' },
+              { left: 'Pour', leftAudio: 'Pour', right: '🫖 Tuang' },
+              { left: 'Stir', leftAudio: 'Stir', right: '🥄 Aduk' }
+            ],
+            hint: 'Cut (Potong), Pour (Tuang), Stir (Aduk).',
+            explanation: 'Keren! Kamu hafal kata kerja teks prosedur.'
+          },
+          {
+            type: 'fill-blank',
+            prompt: 'Kata hubung untuk langkah TERAKHIR dalam Procedure Text adalah...',
+            emoji: '4️⃣',
+            sentence: '___, serve the fried rice on a clean plate.',
+            audioText: 'Finally, serve the fried rice on a clean plate.',
+            choices: ['Finally', 'First', 'Yesterday', 'Because'],
+            answer: 'Finally',
+            hint: 'Akhirnya / terakhir = Finally.',
+            explanation: 'Finally digunakan untuk menutup langkah terakhir.'
           }
         ]
       },
       {
         id: 'k6-p3',
         number: 3,
-        title: 'Percakapan & Boss Quiz',
-        enTitle: 'Dialog Challenge',
+        title: 'Functional Dialogues & Boss Quiz',
+        enTitle: 'Real-Life Dialogues & Final Boss',
         icon: '💬',
         vocab: [
-          { en: 'Excuse me', id: 'Permisi', emoji: '🙋', example: 'Excuse me, where is the library?' },
-          { en: 'Sure / Of course', id: 'Tentu saja', emoji: '👍', example: 'Of course, I can help you!' },
+          { en: 'Congratulations', id: 'Selamat atas prestasi', emoji: '🎉', example: 'Congratulations on winning!' },
           { en: 'How much', id: 'Berapa harganya', emoji: '💰', example: 'How much is this book?' },
-          { en: 'Congratulations', id: 'Selamat (atas prestasi)', emoji: '🎉', example: 'Congratulations on winning!' },
-          { en: 'You\'re welcome', id: 'Sama-sama', emoji: '😊', example: 'You\'re welcome!' }
+          { en: 'Would you like', id: 'Apakah kamu mau', emoji: '☕', example: 'Would you like some tea?' },
+          { en: 'You\'re welcome', id: 'Sama-sama', emoji: '😊', example: 'You\'re welcome!' },
+          { en: 'I\'m sorry', id: 'Saya minta maaf', emoji: '🙏', example: 'I\'m sorry for being late.' }
         ],
         questions: [
           {
             type: 'dialog-chat',
-            prompt: 'Pilih balasan percakapan yang paling sopan dan tepat!',
-            dialogue: [
-              { speaker: 'Turis', avatar: '🧳', text: 'Excuse me, could you tell me where the library is?' },
-              { speaker: 'Kamu', avatar: '🧭', text: '___' }
-            ],
-            audioText: 'Excuse me, could you tell me where the library is?',
-            choices: [
-              'Sure! Go straight and turn left.',
-              'I am ten years old.',
-              'My favorite food is fried rice.',
-              'Good night, see you!'
-            ],
-            answer: 'Sure! Go straight and turn left.',
-            hint: 'Turis menanyakan arah menuju perpustakaan.',
-            explanation: 'Jawaban yang tepat memberikan petunjuk arah dengan ramah.'
-          },
-          {
-            type: 'dialog-chat',
-            prompt: 'Temanmu menang lomba bahasa Inggris. Apa yang kamu katakan?',
+            prompt: 'Functional Dialogue: Memberi selamat kepada teman yang menang lomba!',
             dialogue: [
               { speaker: 'Rina', avatar: '👧', text: 'Guess what! I won first place in the English speech contest!' },
               { speaker: 'Kamu', avatar: '🧭', text: '___' }
@@ -1796,49 +1845,85 @@ window.ISLANDS = [
             audioText: 'Guess what! I won first place in the English speech contest!',
             choices: [
               'Congratulations, Rina! I am so proud of you!',
-              'I am sorry to hear that.',
-              'Where is my pencil?',
-              'Please turn right.'
+              'First, pour hot water into the cup.',
+              'I wake up at five o\'clock.',
+              'It is under the table.'
             ],
             answer: 'Congratulations, Rina! I am so proud of you!',
-            hint: 'Ucapkan selamat atas prestasinya!',
-            explanation: 'Congratulations = Selamat atas keberhasilan.'
+            hint: 'Ucapkan selamat (Congratulations) atas prestasinya.',
+            explanation: 'Congratulations = Selamat!'
           },
           {
             type: 'dialog-chat',
-            prompt: 'Kamu sedang membeli buku di toko buku.',
+            prompt: 'Functional Dialogue: Menanyakan harga di toko buku.',
             dialogue: [
               { speaker: 'Kamu', avatar: '🧭', text: '___' },
-              { speaker: 'Penjual', avatar: '🧑‍💼', text: 'It is twenty thousand rupiahs.' }
+              { speaker: 'Penjual', avatar: '🧑‍💼', text: 'It is twenty-five thousand rupiahs.' }
             ],
-            audioText: 'It is twenty thousand rupiahs.',
+            audioText: 'It is twenty-five thousand rupiahs.',
             choices: [
-              'How much is this storybook?',
-              'What time is it now?',
-              'Who is your teacher?',
-              'Where do you live?'
+              'Excuse me, how much is this English dictionary?',
+              'What time do you sleep?',
+              'Who is your best friend?',
+              'Where did you go yesterday?'
             ],
-            answer: 'How much is this storybook?',
-            hint: 'Penjual menjawab harga, jadi pertanyaannya menanyakan harga.',
-            explanation: 'How much...? digunakan untuk menanyakan harga.'
+            answer: 'Excuse me, how much is this English dictionary?',
+            hint: 'Penjual menyebutkan harga, jadi tanyakan dengan "How much...?"',
+            explanation: 'How much...? = Berapa harganya?'
           },
           {
             type: 'dialog-chat',
-            prompt: 'Balas ucapan terima kasih dari temanmu!',
+            prompt: 'Functional Dialogue: Menawarkan bantuan dengan sopan.',
             dialogue: [
-              { speaker: 'Doni', avatar: '👦', text: 'Thank you for helping me with my homework!' },
+              { speaker: 'Ibu Guru', avatar: '👩‍🏫', text: 'These boxes of books are quite heavy.' },
               { speaker: 'Kamu', avatar: '🧭', text: '___' }
             ],
-            audioText: 'Thank you for helping me with my homework!',
+            audioText: 'These boxes of books are quite heavy.',
             choices: [
-              'You\'re welcome, Doni!',
-              'Good morning, Doni!',
-              'Excuse me, Doni!',
-              'How old are you?'
+              'Let me help you carry them, Teacher!',
+              'I am going to the park tomorrow.',
+              'My favorite color is blue.',
+              'Goodbye, see you next week!'
             ],
-            answer: 'You\'re welcome, Doni!',
-            hint: 'Balasan dari "Thank you" adalah...',
-            explanation: 'You\'re welcome = Sama-sama.'
+            answer: 'Let me help you carry them, Teacher!',
+            hint: 'Tawarkan bantuan menggunakan "Let me help you..."',
+            explanation: 'Let me help you = Biar saya bantu.'
+          },
+          {
+            type: 'dialog-chat',
+            prompt: 'Functional Dialogue: Meminta maaf karena terlambat.',
+            dialogue: [
+              { speaker: 'Kamu', avatar: '🧭', text: '___' },
+              { speaker: 'Budi', avatar: '👦', text: 'That\'s okay. Let\'s start our group project now.' }
+            ],
+            audioText: 'That\'s okay. Let\'s start our group project now.',
+            choices: [
+              'I\'m sorry for being late, Budi.',
+              'Congratulations, Budi!',
+              'How much is it, Budi?',
+              'Stir well and serve, Budi!'
+            ],
+            answer: 'I\'m sorry for being late, Budi.',
+            hint: 'Budi memaafkan ("That\'s okay"), berarti kamu meminta maaf.',
+            explanation: 'I\'m sorry for being late = Maaf saya terlambat.'
+          },
+          {
+            type: 'dialog-chat',
+            prompt: 'Functional Dialogue: Menanggapi tawaran minuman dengan sopan.',
+            dialogue: [
+              { speaker: 'Tuan Rumah', avatar: '👩', text: 'Would you like a glass of orange juice?' },
+              { speaker: 'Kamu', avatar: '🧭', text: '___' }
+            ],
+            audioText: 'Would you like a glass of orange juice?',
+            choices: [
+              'Yes, please. Thank you very much!',
+              'Once upon a time, there was a rabbit.',
+              'Turn right after the bank.',
+              'I visited Grandma yesterday.'
+            ],
+            answer: 'Yes, please. Thank you very much!',
+            hint: 'Terima tawaran dengan sopan: "Yes, please. Thank you!"',
+            explanation: 'Yes, please. Thank you very much!'
           },
           {
             type: 'word-scramble',
@@ -1847,25 +1932,7 @@ window.ISLANDS = [
             target: ['Learning', 'English', 'is', 'fun', 'and', 'exciting'],
             audioText: 'Learning English is fun and exciting!',
             hint: 'Mulai dengan "Learning English is..."',
-            explanation: 'Learning English is fun and exciting! Selamat, kamu telah menyelesaikan seluruh tantangan English Island!'
-          },
-          {
-            type: 'dialog-chat',
-            prompt: 'Temanmu meminta bantuan membawa buku. Pilih jawaban yang ramah!',
-            dialogue: [
-              { speaker: 'Siti', avatar: '👧', text: 'Can you help me carry these books to the library?' },
-              { speaker: 'Kamu', avatar: '🧭', text: '___' }
-            ],
-            audioText: 'Can you help me carry these books to the library?',
-            choices: [
-              'Of course! Let me help you.',
-              'It is seven o\'clock.',
-              'I went to Bali yesterday.',
-              'Turn left at the bank.'
-            ],
-            answer: 'Of course! Let me help you.',
-            hint: 'Tawarkan bantuan dengan sopan menggunakan "Of course!"',
-            explanation: 'Of course! Let me help you = Tentu saja! Biar aku bantu.'
+            explanation: 'Learning English is fun and exciting! Selamat, kamu telah menaklukkan seluruh kurikulum SD Kelas 1–6!'
           }
         ]
       }
@@ -1902,7 +1969,7 @@ window.ISLANDS = [
     ...byGrade[6].slice(10, 13)
   ];
 
-  // Pos 5 (20): Grand Boss Kelas 1-6 Ronde 2 (3 K1 + 3 K2 + 4 K3 + 4 K4 + 3 K5 + 3 K6)
+  // Pos 5 (20): Grand Final Kelas 1-6 Ronde 2 (3 K1 + 3 K2 + 4 K3 + 4 K4 + 3 K5 + 3 K6)
   const pos5Questions = [
     ...byGrade[1].slice(14, 17),
     ...byGrade[2].slice(14, 17),
@@ -1930,13 +1997,13 @@ window.ISLANDS = [
       soft: '#fef9c3',
       border: '#fde047'
     },
-    description: 'Tantangan spesial 100 soal kombinasi dari Kelas 1 sampai Kelas 6 SD!',
+    description: 'Tantangan spesial 100 soal kombinasi dari seluruh kurikulum Kelas 1 sampai Kelas 6 SD!',
     posts: [
       {
         id: 'juara-p1',
         number: 1,
-        title: 'Maraton Fase A (Kls 1–2)',
-        enTitle: 'Grade 1–2 Mix',
+        title: 'Maraton Kelas 1–2',
+        enTitle: 'Foundational & Basic Mix',
         icon: '☀️',
         vocab: [
           { en: 'Champion', id: 'Juara', emoji: '🏆', example: 'You are an English champion!' },
@@ -1947,8 +2014,8 @@ window.ISLANDS = [
       {
         id: 'juara-p2',
         number: 2,
-        title: 'Maraton Fase B (Kls 3–4)',
-        enTitle: 'Grade 3–4 Mix',
+        title: 'Maraton Kelas 3–4',
+        enTitle: 'Communication & Descriptive Mix',
         icon: '🐠',
         vocab: [
           { en: 'Challenge', id: 'Tantangan', emoji: '🎯', example: 'Are you ready for the challenge?' },
@@ -1959,8 +2026,8 @@ window.ISLANDS = [
       {
         id: 'juara-p3',
         number: 3,
-        title: 'Maraton Fase C (Kls 5–6)',
-        enTitle: 'Grade 5–6 Mix',
+        title: 'Maraton Kelas 5–6',
+        enTitle: 'Narrative, Grammar & Procedure Mix',
         icon: '👑',
         vocab: [
           { en: 'Excellent', id: 'Luar biasa', emoji: '🌟', example: 'Your score is excellent!' },

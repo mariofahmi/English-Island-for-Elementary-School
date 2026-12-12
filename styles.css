@@ -1139,6 +1139,74 @@ h1, h2, h3, .brand-title, .island-title, .modal-title {
   flex-wrap: wrap;
 }
 
+/* Step Ordering Mechanic (Daily Schedule / Instructions / Procedure Text) */
+.step-order-zone {
+  min-height: 76px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 2px dashed var(--island-accent);
+  background: var(--island-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.step-order-bank {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.step-card-btn {
+  width: 100%;
+  min-block-size: 48px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border-subtle);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 0.96rem;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 3px 0 #cbd5e1;
+}
+
+.step-card-btn:hover:not(:disabled) {
+  border-color: var(--island-accent);
+  background: var(--island-bg);
+}
+
+.step-card-btn.placed {
+  background: var(--island-soft);
+  border-color: var(--island-accent);
+  box-shadow: 0 3px 0 var(--island-accent-dark);
+}
+
+.step-card-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.step-num-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--island-accent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
 /* Mini Reading & Dialog Chat */
 .reading-box {
   background: #f8fafc;

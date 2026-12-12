@@ -553,6 +553,7 @@
       'match-pair': '🧩 Cocokkan Pasangan',
       'spell-fill': '🔤 Lengkapi Huruf',
       'word-scramble': '🧱 Susun Kalimat',
+      'step-order': '📋 Susun Urutan Langkah',
       'fill-blank': '✍️ Isi Bagian Kosong',
       'mini-reading': '📖 Bacaan Pendek',
       'dialog-chat': '💬 Lengkapi Percakapan'
@@ -583,6 +584,7 @@
     else if (q.type === 'match-pair') renderMatchPair(q);
     else if (q.type === 'spell-fill') renderSpellFill(q);
     else if (q.type === 'word-scramble') renderWordScramble(q);
+    else if (q.type === 'step-order') renderStepOrder(q);
     else if (q.type === 'fill-blank') renderFillBlank(q);
     else if (q.type === 'mini-reading') renderMiniReading(q);
     else if (q.type === 'dialog-chat') renderDialogChat(q);
@@ -899,6 +901,102 @@
       const expected = q.target.join(' ');
       speakEnglish(q.audioText);
       handleAnswer(built === expected, q);
+      renderZones();
+    });
+
+    actions.append(checkBtn, resetBtn);
+    els.questionCard.append(answerZone, bankZone, actions);
+    renderZones();
+  }
+
+  // ---- MECHANIC 4B: STEP ORDERING (Schedule / Instructions / Procedure) ----
+  function renderStepOrder(q) {
+    const headerBox = document.createElement('div');
+    headerBox.className = 'sentence-box';
+    headerBox.innerHTML = `
+      <span class="sentence-emoji" aria-hidden="true">${q.emoji || '📋'}</span>
+      <p class="sentence-text">Ketuk langkah-langkah di bawah dari urutan 1 sampai ${q.steps.length}!</p>
+    `;
+    els.questionCard.appendChild(headerBox);
+
+    const answerZone = document.createElement('div');
+    answerZone.className = 'step-order-zone';
+    answerZone.lang = 'en';
+    answerZone.setAttribute('aria-label', 'Urutan langkah terpilih');
+
+    const bankZone = document.createElement('div');
+    bankZone.className = 'step-order-bank';
+    bankZone.lang = 'en';
+
+    const pool = shuffleArray(q.steps.map((text, idx) => ({ id: idx, text })));
+    const selected = [];
+
+    function renderZones() {
+      answerZone.innerHTML = '';
+      if (selected.length === 0) {
+        const placeholder = document.createElement('span');
+        placeholder.style.color = '#64748b';
+        placeholder.style.fontWeight = '700';
+        placeholder.textContent = 'Ketuk langkah pertama di bawah ini...';
+        answerZone.appendChild(placeholder);
+      } else {
+        selected.forEach((item, pos) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'step-card-btn placed';
+          btn.disabled = session.answered;
+          btn.innerHTML = `<span class="step-num-badge">${pos + 1}</span><span>${escapeHtml(item.text)}</span>`;
+          btn.addEventListener('click', () => {
+            if (session.answered) return;
+            selected.splice(pos, 1);
+            renderZones();
+          });
+          answerZone.appendChild(btn);
+        });
+      }
+
+      bankZone.innerHTML = '';
+      pool.forEach((item) => {
+        const used = selected.some((s) => s.id === item.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'step-card-btn';
+        btn.disabled = used || session.answered;
+        btn.innerHTML = `<span aria-hidden="true">➕</span><span>${escapeHtml(item.text)}</span>`;
+        btn.addEventListener('click', () => {
+          if (session.answered) return;
+          selected.push(item);
+          speakEnglish(item.text);
+          renderZones();
+        });
+        bankZone.appendChild(btn);
+      });
+
+      checkBtn.disabled = selected.length !== q.steps.length || session.answered;
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'scramble-actions';
+
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'btn btn-secondary btn-sm';
+    resetBtn.textContent = '🔄 Ulangi Urutan';
+    resetBtn.addEventListener('click', () => {
+      if (session.answered) return;
+      selected.length = 0;
+      renderZones();
+    });
+
+    const checkBtn = document.createElement('button');
+    checkBtn.type = 'button';
+    checkBtn.className = 'btn btn-primary btn-sm';
+    checkBtn.textContent = '✅ Periksa Urutan';
+    checkBtn.addEventListener('click', () => {
+      if (session.answered) return;
+      const isCorrect = selected.every((item, idx) => item.id === idx);
+      if (q.audioText) speakEnglish(q.audioText);
+      handleAnswer(isCorrect, q);
       renderZones();
     });
 
