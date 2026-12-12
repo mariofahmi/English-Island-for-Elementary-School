@@ -616,12 +616,10 @@
       return new Intl.DateTimeFormat('id-ID', {
         day: '2-digit',
         month: 'long',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
+        year: 'numeric'
       }).format(dateObj || new Date());
     } catch (_) {
-      return new Date().toLocaleString();
+      return new Date().toLocaleDateString();
     }
   }
 
@@ -1971,7 +1969,8 @@
     y += 8;
 
     // Recent History
-    if (Array.isArray(profile.history) && profile.history.length > 0) {
+    const hasHistory = Array.isArray(profile.history) && profile.history.length > 0;
+    if (hasHistory) {
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(11);
       doc.setTextColor(15, 23, 42);
@@ -2004,7 +2003,7 @@
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(11);
     doc.setTextColor(15, 23, 42);
-    doc.text('C. Catatan Materi yang Perlu Diulang', 14, y);
+    doc.text(`${hasHistory ? 'C' : 'B'}. Catatan Materi yang Perlu Diulang`, 14, y);
     y += 6;
 
     doc.setFont('helvetica', 'normal');
