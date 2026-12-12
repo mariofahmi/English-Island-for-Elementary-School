@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🏝️ English Island Adventure — SD Kelas 1–6</title>
+  <link rel="icon" type="image/png" href="logo-mfs.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Langsung ke konten utama</a>
+
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand">
+        <img src="logo-mfs.png" alt="Logo MFS" class="brand-logo">
+        <div>
+          <h1 class="brand-title">🏝️ English Island</h1>
+          <p class="brand-sub">Petualangan Bahasa Inggris SD Kelas 1–6</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="star-pill" aria-label="Total bintang terkumpul">
+          <span aria-hidden="true">⭐</span>
+          <span id="global-stars">0</span>
+          <span class="star-max" id="global-stars-max">/ 69</span>
+        </div>
+
+        <button type="button" class="icon-btn" id="btn-sound" aria-pressed="true" aria-label="Suara aktif">
+          <span aria-hidden="true" id="sound-icon">🔊</span>
+          <span class="btn-label">Suara</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="btn-dictionary">
+          <span aria-hidden="true">📖</span>
+          <span class="btn-label">Kamus</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="btn-passport">
+          <span aria-hidden="true">🛂</span>
+          <span class="btn-label">Paspor</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="btn-report">
+          <span aria-hidden="true">📊</span>
+          <span class="btn-label">Laporan</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="btn-qr">
+          <span aria-hidden="true">📱</span>
+          <span class="btn-label">QR Akses</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container" tabindex="-1">
+    <!-- PROFILE / WELCOME BAR -->
+    <section class="profile-card" id="profile-section" aria-label="Profil Pemain">
+      <div class="profile-left">
+        <button type="button" class="avatar-badge" id="btn-open-profile-edit" aria-label="Ubah profil dan avatar">
+          <span id="current-avatar" aria-hidden="true">🧭</span>
+        </button>
+        <div class="profile-form-wrap">
+          <label for="player-name-input" class="profile-label">Halo! Tulis namamu:</label>
+          <div class="profile-input-row">
+            <input
+              id="player-name-input"
+              type="text"
+              class="name-input"
+              placeholder="Contoh: Bintang"
+              autocomplete="given-name"
+              maxlength="24"
+            >
+            <button type="button" class="btn btn-primary btn-sm" id="btn-save-name">Simpan</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-right">
+        <div class="avatar-picker" role="group" aria-label="Pilih Avatar">
+          <!-- Rendered by JS -->
+        </div>
+        <div class="profile-switcher-wrap" id="profile-switcher-wrap" hidden>
+          <label for="profile-select" class="switcher-label">Ganti Siswa:</label>
+          <select id="profile-select" class="profile-select"></select>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAP VIEW (ISLAND SELECTOR + ACTIVE ISLAND) -->
+    <div id="map-view">
+      <nav class="island-nav" aria-label="Pilih Pulau Kelas 1 sampai 6 dan Pulau Juara">
+        <ul class="island-tabs" id="island-tabs" role="list">
+          <!-- Rendered by JS -->
+        </ul>
+      </nav>
+
+      <section class="island-stage" id="island-stage" aria-live="polite">
+        <div class="island-hero" id="island-hero">
+          <div class="island-hero-info">
+            <div class="island-meta-row">
+              <span class="grade-pill" id="island-grade-pill">Kelas 1 · Fase A</span>
+              <span class="mode-pill" id="island-mode-pill">Santai: tanpa timer</span>
+            </div>
+            <h2 class="island-title" id="island-title">☀️ Pulau Mentari</h2>
+            <p class="island-desc" id="island-desc"></p>
+          </div>
+
+          <div class="island-hero-controls">
+            <div class="island-progress-box">
+              <span class="progress-label">Bintang Pulau</span>
+              <strong class="progress-value" id="island-stars">⭐ 0 / 9</strong>
+            </div>
+
+            <div class="timer-toggle-wrap" id="timer-toggle-wrap" hidden>
+              <button type="button" class="toggle-btn" id="btn-toggle-timer" aria-pressed="false">
+                <span aria-hidden="true">⏱️</span>
+                <span id="timer-toggle-text">Mode Santai (Tanpa Timer)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <ol class="post-grid" id="post-grid" role="list">
+          <!-- 3 Pos cards rendered by JS -->
+        </ol>
+      </section>
+    </div>
+
+    <!-- GAMEPLAY VIEW -->
+    <section id="game-view" class="game-view" hidden aria-label="Arena Permainan">
+      <div class="game-topbar">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-exit-game">⬅️ Kembali ke Pulau</button>
+        <div class="game-meta">
+          <span class="game-pos-title" id="game-pos-title">Pos 1: Keluarga</span>
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill" id="game-progress-fill"></div>
+          </div>
+          <span class="game-step-text" id="game-step-text">Soal 1 / 5</span>
+        </div>
+        <div class="game-badges">
+          <span class="combo-pill" id="combo-pill" hidden>🔥 Kombo x2</span>
+          <span class="timer-pill" id="timer-pill" hidden>⏱️ 01:30</span>
+        </div>
+      </div>
+
+      <article class="question-card" id="question-card">
+        <!-- Dynamic question content rendered by JS -->
+      </article>
+
+      <div class="feedback-banner" id="feedback-banner" role="status" aria-live="polite" hidden>
+        <div class="feedback-content">
+          <span class="feedback-icon" id="feedback-icon" aria-hidden="true">🎉</span>
+          <div>
+            <p class="feedback-title" id="feedback-title">Benar sekali!</p>
+            <p class="feedback-detail" id="feedback-detail"></p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-next-question">Lanjut ➡️</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-credit">
+      <img src="logo-mfs.png" alt="Logo MFS" class="footer-logo">
+      <p class="footer-author">Karya: <strong>Mario Fahmi Syahrial, M.Pd</strong></p>
+      <p class="footer-sub">🏝️ English Island Adventure · Belajar Bahasa Inggris Seru untuk SD Kelas 1–6 (Kurikulum Merdeka Fase A–C)</p>
+    </div>
+  </footer>
+
+  <!-- CONFETTI LAYER -->
+  <div id="confetti-container" class="confetti-container" aria-hidden="true"></div>
+
+  <!-- =================================================================== -->
+  <!-- NATIVE MODAL DIALOGS (closedby="any" + JS fallback)                 -->
+  <!-- =================================================================== -->
+
+  <!-- 1. STAGE RESULT DIALOG -->
+  <dialog id="result-dialog" class="modal-dialog" closedby="any" aria-labelledby="result-title">
+    <div class="modal-inner result-inner">
+      <div class="result-stars" id="result-stars" aria-label="Perolehan bintang">⭐⭐⭐</div>
+      <h1 id="result-title" class="modal-title">Hebat Sekali!</h1>
+      <p id="result-subtitle" class="result-subtitle"></p>
+
+      <div class="result-stats">
+        <div class="stat-box">
+          <span>Benar</span>
+          <strong id="result-correct">5 / 5</strong>
+        </div>
+        <div class="stat-box">
+          <span>Akurasi</span>
+          <strong id="result-accuracy">100%</strong>
+        </div>
+        <div class="stat-box">
+          <span>Kombo Terbaik</span>
+          <strong id="result-combo">5x</strong>
+        </div>
+      </div>
+
+      <div class="result-unlock" id="result-unlock" hidden></div>
+
+      <div class="result-review" id="result-review" hidden>
+        <h2>Yuk Ingat Lagi:</h2>
+        <ul id="result-review-list"></ul>
+      </div>
+
+      <form method="dialog" class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="btn-replay-stage">🔄 Main Lagi</button>
+        <button type="submit" value="map" class="btn btn-primary" autofocus>🏝️ Kembali ke Pulau</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- 2. MINI DICTIONARY DIALOG -->
+  <dialog id="dictionary-dialog" class="modal-dialog modal-lg" closedby="any" aria-labelledby="dict-title">
+    <div class="modal-inner">
+      <div class="modal-header">
+        <h1 id="dict-title" class="modal-title">📖 Buku Kamus Mini</h1>
+        <form method="dialog">
+          <button type="submit" class="close-btn" aria-label="Tutup kamus">✕</button>
+        </form>
+      </div>
+      <p class="modal-lead">Kosakata dari pos yang sudah kamu mainkan tersimpan otomatis di sini. Ketuk 🔊 untuk mendengar pengucapannya!</p>
+
+      <div class="dict-controls">
+        <label for="dict-filter" class="visually-hidden">Filter berdasarkan pulau</label>
+        <select id="dict-filter" class="profile-select">
+          <option value="all">Semua Pulau</option>
+        </select>
+        <span class="dict-count" id="dict-count">0 kata terbuka</span>
+      </div>
+
+      <div class="dict-grid" id="dict-grid"></div>
+    </div>
+  </dialog>
+
+  <!-- 3. PASSPORT / BADGES DIALOG -->
+  <dialog id="passport-dialog" class="modal-dialog modal-lg" closedby="any" aria-labelledby="passport-title">
+    <div class="modal-inner">
+      <div class="modal-header">
+        <h1 id="passport-title" class="modal-title">🛂 Paspor Penjelajah</h1>
+        <form method="dialog">
+          <button type="submit" class="close-btn" aria-label="Tutup paspor">✕</button>
+        </form>
+      </div>
+
+      <div class="passport-hero" id="passport-hero"></div>
+      <h2 class="section-heading">Stempel Semua Pulau</h2>
+      <div class="badge-grid" id="badge-grid"></div>
+    </div>
+  </dialog>
+
+  <!-- 4. TEACHER & PARENT REPORT DIALOG -->
+  <dialog id="report-dialog" class="modal-dialog modal-lg" closedby="any" aria-labelledby="report-title">
+    <div class="modal-inner">
+      <div class="modal-header">
+        <h1 id="report-title" class="modal-title">📊 Laporan Guru &amp; Orang Tua</h1>
+        <form method="dialog">
+          <button type="submit" class="close-btn" aria-label="Tutup laporan">✕</button>
+        </form>
+      </div>
+
+      <div id="report-content"></div>
+
+      <div class="report-footer-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-new-student">➕ Tambah Profil Siswa Baru</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btn-reset-progress">🗑️ Reset Progres Siswa Ini</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 5. QR CODE / BARCODE ACCESS DIALOG -->
+  <dialog id="qr-dialog" class="modal-dialog" closedby="any" aria-labelledby="qr-title">
+    <div class="modal-inner qr-inner">
+      <div class="modal-header">
+        <h1 id="qr-title" class="modal-title">📱 Barcode / QR Akses</h1>
+        <form method="dialog">
+          <button type="submit" class="close-btn" aria-label="Tutup QR akses">✕</button>
+        </form>
+      </div>
+
+      <p class="modal-lead">Scan QR Code ini memakai kamera HP siswa untuk langsung masuk ke game.</p>
+
+      <div class="qr-form">
+        <div class="qr-field">
+          <label for="qr-grade-select" class="qr-label">Tujuan Pulau:</label>
+          <select id="qr-grade-select" class="profile-select" style="width:100%;">
+            <option value="all">🏝️ Semua Kelas (Halaman Utama)</option>
+            <option value="1">☀️ Langsung ke Kelas 1 — Pulau Mentari</option>
+            <option value="2">🌈 Langsung ke Kelas 2 — Pulau Pelangi</option>
+            <option value="3">🐠 Langsung ke Kelas 3 — Pulau Karang</option>
+            <option value="4">💨 Langsung ke Kelas 4 — Pulau Angin</option>
+            <option value="5">✨ Langsung ke Kelas 5 — Pulau Bintang</option>
+            <option value="6">👑 Langsung ke Kelas 6 — Pulau Mahkota</option>
+            <option value="1-6">🏆 Langsung ke Pulau Juara (100 Soal Kelas 1–6)</option>
+          </select>
+        </div>
+
+        <div class="qr-field">
+          <label for="qr-url-input" class="qr-label">Alamat Link Game:</label>
+          <div class="qr-url-row">
+            <input id="qr-url-input" type="url" class="name-input" style="flex:1; width:auto;" placeholder="https://...">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-url">📋 Salin</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="qr-local-tip" id="qr-local-tip" hidden>
+        <strong>💡 Tips untuk Scan dari HP:</strong> Alamat <code>localhost</code> atau <code>file://</code> hanya terbuka di komputer ini. Agar bisa discan dari HP siswa di Wi-Fi yang sama, ganti <code>localhost</code> dengan IP Wi-Fi komputer (mis. <code>http://192.168.x.x:8765</code>), atau masukkan link hosting online (GitHub Pages/Netlify).
+      </div>
+
+      <div class="qr-poster-card" id="qr-poster-card">
+        <div class="qr-poster-title">🏝️ English Island Adventure</div>
+        <div class="qr-poster-sub" id="qr-poster-sub">SD Kelas 1–6 · Scan untuk Bermain</div>
+        <canvas id="qr-canvas" width="240" height="240" role="img" aria-label="QR Code untuk mengakses game English Island"></canvas>
+        <div class="qr-poster-url" id="qr-poster-url"></div>
+        <div class="qr-poster-credit">
+          <img src="logo-mfs.png" alt="" class="qr-credit-logo">
+          <span>Karya: Mario Fahmi Syahrial, M.Pd</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="btn-download-qr">⬇️ Unduh QR (PNG)</button>
+        <button type="button" class="btn btn-secondary" id="btn-print-qr">🖨️ Cetak Poster</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="qrcode.min.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

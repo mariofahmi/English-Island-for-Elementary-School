@@ -1,0 +1,1564 @@
+/* ==========================================================================
+   English Island Adventure (SD Kelas 1-6)
+   Interactive Game Engine, Audio TTS, Multi-Profile Storage & Modals
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'english_island_adventure_v1';
+
+  // ---- STATE ----
+  let store = loadStore();
+  let activeIslandId = window.ISLANDS[0].id;
+  let soundEnabled = true;
+  let timerEnabled = false;
+  let audioCtx = null;
+
+  // Active game session state
+  let session = null;
+
+  // ---- DOM REFERENCES ----
+  const els = {
+    globalStars: document.getElementById('global-stars'),
+    globalStarsMax: document.getElementById('global-stars-max'),
+    btnSound: document.getElementById('btn-sound'),
+    soundIcon: document.getElementById('sound-icon'),
+    btnDictionary: document.getElementById('btn-dictionary'),
+    btnPassport: document.getElementById('btn-passport'),
+    btnReport: document.getElementById('btn-report'),
+    btnQr: document.getElementById('btn-qr'),
+
+    currentAvatar: document.getElementById('current-avatar'),
+    nameInput: document.getElementById('player-name-input'),
+    btnSaveName: document.getElementById('btn-save-name'),
+    avatarPicker: document.querySelector('.avatar-picker'),
+    profileSwitcherWrap: document.getElementById('profile-switcher-wrap'),
+    profileSelect: document.getElementById('profile-select'),
+
+    mapView: document.getElementById('map-view'),
+    islandTabs: document.getElementById('island-tabs'),
+    islandGradePill: document.getElementById('island-grade-pill'),
+    islandModePill: document.getElementById('island-mode-pill'),
+    islandTitle: document.getElementById('island-title'),
+    islandDesc: document.getElementById('island-desc'),
+    islandStars: document.getElementById('island-stars'),
+    timerToggleWrap: document.getElementById('timer-toggle-wrap'),
+    btnToggleTimer: document.getElementById('btn-toggle-timer'),
+    timerToggleText: document.getElementById('timer-toggle-text'),
+    postGrid: document.getElementById('post-grid'),
+
+    gameView: document.getElementById('game-view'),
+    btnExitGame: document.getElementById('btn-exit-game'),
+    gamePosTitle: document.getElementById('game-pos-title'),
+    gameProgressFill: document.getElementById('game-progress-fill'),
+    gameStepText: document.getElementById('game-step-text'),
+    comboPill: document.getElementById('combo-pill'),
+    timerPill: document.getElementById('timer-pill'),
+    questionCard: document.getElementById('question-card'),
+    feedbackBanner: document.getElementById('feedback-banner'),
+    feedbackIcon: document.getElementById('feedback-icon'),
+    feedbackTitle: document.getElementById('feedback-title'),
+    feedbackDetail: document.getElementById('feedback-detail'),
+    btnNextQuestion: document.getElementById('btn-next-question'),
+
+    confettiContainer: document.getElementById('confetti-container'),
+
+    // Modals
+    resultDialog: document.getElementById('result-dialog'),
+    resultStars: document.getElementById('result-stars'),
+    resultTitle: document.getElementById('result-title'),
+    resultSubtitle: document.getElementById('result-subtitle'),
+    resultCorrect: document.getElementById('result-correct'),
+    resultAccuracy: document.getElementById('result-accuracy'),
+    resultCombo: document.getElementById('result-combo'),
+    resultUnlock: document.getElementById('result-unlock'),
+    resultReview: document.getElementById('result-review'),
+    resultReviewList: document.getElementById('result-review-list'),
+    btnReplayStage: document.getElementById('btn-replay-stage'),
+
+    dictionaryDialog: document.getElementById('dictionary-dialog'),
+    dictFilter: document.getElementById('dict-filter'),
+    dictCount: document.getElementById('dict-count'),
+    dictGrid: document.getElementById('dict-grid'),
+
+    passportDialog: document.getElementById('passport-dialog'),
+    passportHero: document.getElementById('passport-hero'),
+    badgeGrid: document.getElementById('badge-grid'),
+
+    reportDialog: document.getElementById('report-dialog'),
+    reportContent: document.getElementById('report-content'),
+    btnNewStudent: document.getElementById('btn-new-student'),
+    btnResetProgress: document.getElementById('btn-reset-progress'),
+
+    qrDialog: document.getElementById('qr-dialog'),
+    qrGradeSelect: document.getElementById('qr-grade-select'),
+    qrUrlInput: document.getElementById('qr-url-input'),
+    btnCopyUrl: document.getElementById('btn-copy-url'),
+    qrLocalTip: document.getElementById('qr-local-tip'),
+    qrPosterSub: document.getElementById('qr-poster-sub'),
+    qrCanvas: document.getElementById('qr-canvas'),
+    qrPosterUrl: document.getElementById('qr-poster-url'),
+    btnDownloadQr: document.getElementById('btn-download-qr'),
+    btnPrintQr: document.getElementById('btn-print-qr')
+  };
+
+  // =========================================================================
+  // STORAGE & MULTI-PROFILE MANAGEMENT
+  // =========================================================================
+  function createProfile(name, avatar) {
+    return {
+      id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      name: name || 'Penjelajah',
+      avatar: avatar || window.AVATARS[0].emoji,
+      stars: {}, // { [postId]: 0..3 }
+      playedPosts: {}, // { [postId]: true }
+      mistakes: [], // [{ postTitle, islandName, detail }]
+      sessionsCount: 0
+    };
+  }
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.profiles) && parsed.profiles.length > 0) {
+          return parsed;
+        }
+      }
+    } catch (_) {
+      // ignore storage errors
+    }
+    const initial = createProfile('Penjelajah', '🧭');
+    return {
+      activeProfileId: initial.id,
+      profiles: [initial]
+    };
+  }
+
+  function saveStore() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    } catch (_) {
+      // ignore quota errors
+    }
+  }
+
+  function getActiveProfile() {
+    return store.profiles.find((p) => p.id === store.activeProfileId) || store.profiles[0];
+  }
+
+  function getTotalStars(profile) {
+    return Object.values(profile.stars).reduce((sum, val) => sum + (Number(val) || 0), 0);
+  }
+
+  function getMaxTotalStars() {
+    return window.ISLANDS.reduce((sum, isl) => sum + isl.posts.length * 3, 0);
+  }
+
+  function getIslandMaxStars(island) {
+    return island.posts.length * 3;
+  }
+
+  function getIslandStars(profile, island) {
+    return island.posts.reduce((sum, post) => sum + (profile.stars[post.id] || 0), 0);
+  }
+
+  function isPostUnlocked(profile, island, postIndex) {
+    if (postIndex === 0) return true;
+    const prevPost = island.posts[postIndex - 1];
+    return (profile.stars[prevPost.id] || 0) >= 1;
+  }
+
+  function isIslandCompleted(profile, island) {
+    return island.posts.every((post) => (profile.stars[post.id] || 0) >= 1);
+  }
+
+  // =========================================================================
+  // AUDIO (WEB SPEECH API + SOFT WEB AUDIO CHIMES)
+  // =========================================================================
+  function speakEnglish(text) {
+    if (!soundEnabled || !text || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = 0.88;
+      utter.pitch = 1.05;
+      window.speechSynthesis.speak(utter);
+    } catch (_) {
+      // ignore speech errors
+    }
+  }
+
+  function playTone(type) {
+    if (!soundEnabled) return;
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const playNote = (freq, start, dur, gainVal, wave = 'sine') => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(gainVal, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(start);
+        osc.stop(start + dur);
+      };
+
+      if (type === 'correct') {
+        playNote(523.25, now, 0.14, 0.14);
+        playNote(659.25, now + 0.09, 0.2, 0.14);
+      } else if (type === 'wrong') {
+        playNote(240, now, 0.18, 0.12, 'triangle');
+        playNote(200, now + 0.12, 0.22, 0.1, 'triangle');
+      } else if (type === 'win') {
+        playNote(523.25, now, 0.15, 0.14);
+        playNote(659.25, now + 0.12, 0.15, 0.14);
+        playNote(783.99, now + 0.24, 0.18, 0.14);
+        playNote(1046.5, now + 0.36, 0.35, 0.16);
+      }
+    } catch (_) {
+      // ignore audio errors
+    }
+  }
+
+  function launchConfetti() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const colors = ['#f59e0b', '#ec4899', '#06b6d4', '#10b981', '#8b5cf6', '#f43f5e'];
+    els.confettiContainer.innerHTML = '';
+    for (let i = 0; i < 36; i++) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.random() * 100 + '%';
+      piece.style.backgroundColor = colors[i % colors.length];
+      piece.style.animationDelay = (Math.random() * 0.45).toFixed(2) + 's';
+      els.confettiContainer.appendChild(piece);
+    }
+    setTimeout(() => {
+      els.confettiContainer.innerHTML = '';
+    }, 2400);
+  }
+
+  // =========================================================================
+  // RENDERING: PROFILE, ISLAND TABS, ACTIVE ISLAND
+  // =========================================================================
+  function renderProfile() {
+    const profile = getActiveProfile();
+    els.currentAvatar.textContent = profile.avatar;
+    els.nameInput.value = profile.name === 'Penjelajah' ? '' : profile.name;
+    els.globalStars.textContent = getTotalStars(profile);
+    if (els.globalStarsMax) els.globalStarsMax.textContent = `/ ${getMaxTotalStars()}`;
+
+    // Avatar picker buttons
+    els.avatarPicker.innerHTML = '';
+    window.AVATARS.forEach((av) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'avatar-opt';
+      btn.textContent = av.emoji;
+      btn.setAttribute('aria-label', 'Pilih avatar ' + av.label);
+      btn.setAttribute('aria-pressed', String(profile.avatar === av.emoji));
+      btn.addEventListener('click', () => {
+        profile.avatar = av.emoji;
+        saveStore();
+        renderProfile();
+      });
+      els.avatarPicker.appendChild(btn);
+    });
+
+    // Multi-profile switcher
+    if (store.profiles.length > 1) {
+      els.profileSwitcherWrap.hidden = false;
+      els.profileSelect.innerHTML = '';
+      store.profiles.forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = `${p.avatar} ${p.name} (⭐${getTotalStars(p)})`;
+        opt.selected = p.id === profile.id;
+        els.profileSelect.appendChild(opt);
+      });
+    } else {
+      els.profileSwitcherWrap.hidden = true;
+    }
+  }
+
+  function applyIslandTheme(island) {
+    const root = document.documentElement.style;
+    root.setProperty('--island-accent', island.theme.accent);
+    root.setProperty('--island-accent-dark', island.theme.accentDark);
+    root.setProperty('--island-bg', island.theme.bg);
+    root.setProperty('--island-soft', island.theme.soft);
+    root.setProperty('--island-border', island.theme.border);
+  }
+
+  function renderIslandTabs() {
+    const profile = getActiveProfile();
+    els.islandTabs.innerHTML = '';
+
+    window.ISLANDS.forEach((island) => {
+      const li = document.createElement('li');
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'island-tab-btn' + (island.id === activeIslandId ? ' active' : '');
+      btn.style.setProperty('--tab-accent', island.theme.accent);
+      btn.style.setProperty('--tab-soft', island.theme.soft);
+      btn.setAttribute('aria-current', island.id === activeIslandId ? 'page' : 'false');
+
+      const stars = getIslandStars(profile, island);
+      const badgeMark = isIslandCompleted(profile, island) ? ' 🏅' : '';
+
+      btn.innerHTML = `
+        <div class="tab-top">
+          <span class="tab-grade">Kelas ${island.grade}</span>
+          <span class="tab-icon" aria-hidden="true">${island.icon}</span>
+        </div>
+        <span class="tab-name">${island.name}${badgeMark}</span>
+        <span class="tab-stars">⭐ ${stars} / ${getIslandMaxStars(island)}</span>
+      `;
+
+      btn.addEventListener('click', () => {
+        activeIslandId = island.id;
+        timerEnabled = false;
+        renderMap();
+      });
+
+      li.appendChild(btn);
+      els.islandTabs.appendChild(li);
+    });
+  }
+
+  function formatStarsVisual(count) {
+    const filled = Math.max(0, Math.min(3, count || 0));
+    return '⭐'.repeat(filled) + '☆'.repeat(3 - filled);
+  }
+
+  function renderActiveIsland() {
+    const profile = getActiveProfile();
+    const island = window.ISLANDS.find((i) => i.id === activeIslandId) || window.ISLANDS[0];
+    applyIslandTheme(island);
+
+    document.title = `${island.icon} ${island.name} (Kelas ${island.grade}) | English Island`;
+
+    els.islandGradePill.textContent = `Kelas ${island.grade} · ${island.phase}`;
+    els.islandModePill.textContent = island.modeLabel;
+    els.islandTitle.textContent = `${island.icon} ${island.name}`;
+    els.islandDesc.textContent = island.description;
+    els.islandStars.textContent = `⭐ ${getIslandStars(profile, island)} / ${getIslandMaxStars(island)}`;
+
+    // Optional timer toggle for Grade 3-6
+    if (island.allowTimer) {
+      els.timerToggleWrap.hidden = false;
+      els.btnToggleTimer.setAttribute('aria-pressed', String(timerEnabled));
+      els.timerToggleText.textContent = timerEnabled
+        ? `Mode Timer Aktif (${island.timerSeconds} dtk)`
+        : 'Mode Santai (Tanpa Timer)';
+    } else {
+      els.timerToggleWrap.hidden = true;
+      timerEnabled = false;
+    }
+
+    // Render 3 Pos cards
+    els.postGrid.innerHTML = '';
+    island.posts.forEach((post, idx) => {
+      const unlocked = isPostUnlocked(profile, island, idx);
+      const stars = profile.stars[post.id] || 0;
+
+      const li = document.createElement('li');
+      li.className = 'post-card' + (unlocked ? '' : ' locked');
+
+      li.innerHTML = `
+        <div>
+          <div class="post-header">
+            <span class="post-icon" aria-hidden="true">${post.icon}</span>
+            <span class="post-stars" aria-label="${stars} dari 3 bintang">${formatStarsVisual(stars)}</span>
+          </div>
+          <h3 class="post-title">${post.number}. ${post.title}</h3>
+          <p class="post-en" lang="en">${post.enTitle} · ${post.questions.length} Soal</p>
+        </div>
+      `;
+
+      const footer = document.createElement('div');
+      if (unlocked) {
+        const playBtn = document.createElement('button');
+        playBtn.type = 'button';
+        playBtn.className = 'btn btn-primary';
+        playBtn.style.width = '100%';
+        playBtn.textContent = stars > 0 ? '🔄 Main Lagi' : '▶️ Mulai Petualangan';
+        playBtn.addEventListener('click', () => startStage(island, post));
+        footer.appendChild(playBtn);
+      } else {
+        const lock = document.createElement('div');
+        lock.className = 'lock-notice';
+        lock.textContent = '🔒 Butuh ⭐ pos sebelumnya';
+        footer.appendChild(lock);
+      }
+
+      li.appendChild(footer);
+      els.postGrid.appendChild(li);
+    });
+  }
+
+  function renderMap() {
+    els.gameView.hidden = true;
+    els.mapView.hidden = false;
+    renderProfile();
+    renderIslandTabs();
+    renderActiveIsland();
+  }
+
+  // =========================================================================
+  // GAME ENGINE (6 INTERACTIVE MECHANICS)
+  // =========================================================================
+  function startStage(island, post) {
+    stopTimer();
+    session = {
+      island,
+      post,
+      index: 0,
+      correctCount: 0,
+      combo: 0,
+      bestCombo: 0,
+      answered: false,
+      wrongItems: [],
+      timeLeft: timerEnabled && island.allowTimer ? island.timerSeconds : 0,
+      timerId: null
+    };
+
+    els.mapView.hidden = true;
+    els.gameView.hidden = false;
+    els.gamePosTitle.textContent = `${island.icon} Pos ${post.number}: ${post.title}`;
+    document.title = `Pos ${post.number}: ${post.title} | English Island`;
+
+    if (session.timeLeft > 0) {
+      els.timerPill.hidden = false;
+      updateTimerDisplay();
+      session.timerId = setInterval(() => {
+        session.timeLeft -= 1;
+        updateTimerDisplay();
+        if (session.timeLeft <= 0) {
+          stopTimer();
+          finishStage(true);
+        }
+      }, 1000);
+    } else {
+      els.timerPill.hidden = true;
+    }
+
+    renderQuestion();
+  }
+
+  function stopTimer() {
+    if (session && session.timerId) {
+      clearInterval(session.timerId);
+      session.timerId = null;
+    }
+  }
+
+  function updateTimerDisplay() {
+    if (!session) return;
+    const mins = Math.floor(session.timeLeft / 60);
+    const secs = session.timeLeft % 60;
+    els.timerPill.textContent = `⏱️ ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    els.timerPill.classList.toggle('warning', session.timeLeft <= 15);
+  }
+
+  function updateProgressUI() {
+    const total = session.post.questions.length;
+    const current = session.index + 1;
+    els.gameStepText.textContent = `Soal ${current} / ${total}`;
+    els.gameProgressFill.style.width = `${Math.round((session.index / total) * 100)}%`;
+
+    if (session.combo >= 2) {
+      els.comboPill.hidden = false;
+      els.comboPill.textContent = `🔥 Kombo x${session.combo}`;
+    } else {
+      els.comboPill.hidden = true;
+    }
+  }
+
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function getTypeLabel(type) {
+    const map = {
+      'listen-tap': '🔊 Dengar & Pilih Gambar',
+      'match-pair': '🧩 Cocokkan Pasangan',
+      'spell-fill': '🔤 Lengkapi Huruf',
+      'word-scramble': '🧱 Susun Kalimat',
+      'fill-blank': '✍️ Isi Bagian Kosong',
+      'mini-reading': '📖 Bacaan Pendek',
+      'dialog-chat': '💬 Lengkapi Percakapan'
+    };
+    return map[type] || '🎯 Tantangan';
+  }
+
+  function renderQuestion() {
+    session.answered = false;
+    els.feedbackBanner.hidden = true;
+    els.feedbackBanner.className = 'feedback-banner';
+    updateProgressUI();
+
+    const q = session.post.questions[session.index];
+    els.questionCard.innerHTML = '';
+
+    const tag = document.createElement('span');
+    tag.className = 'q-type-tag';
+    tag.textContent = getTypeLabel(q.type);
+    els.questionCard.appendChild(tag);
+
+    const prompt = document.createElement('h2');
+    prompt.className = 'q-prompt';
+    prompt.textContent = q.prompt;
+    els.questionCard.appendChild(prompt);
+
+    if (q.type === 'listen-tap') renderListenTap(q);
+    else if (q.type === 'match-pair') renderMatchPair(q);
+    else if (q.type === 'spell-fill') renderSpellFill(q);
+    else if (q.type === 'word-scramble') renderWordScramble(q);
+    else if (q.type === 'fill-blank') renderFillBlank(q);
+    else if (q.type === 'mini-reading') renderMiniReading(q);
+    else if (q.type === 'dialog-chat') renderDialogChat(q);
+  }
+
+  function handleAnswer(isCorrect, q) {
+    if (session.answered) return;
+    session.answered = true;
+
+    if (isCorrect) {
+      session.correctCount += 1;
+      session.combo += 1;
+      if (session.combo > session.bestCombo) session.bestCombo = session.combo;
+      playTone('correct');
+      els.feedbackBanner.className = 'feedback-banner is-correct';
+      els.feedbackIcon.textContent = '🎉';
+      els.feedbackTitle.textContent = session.combo >= 3 ? `Luar biasa! Kombo x${session.combo}!` : 'Benar sekali!';
+      els.feedbackDetail.textContent = q.explanation;
+    } else {
+      session.combo = 0;
+      playTone('wrong');
+      session.wrongItems.push(q.explanation);
+      els.feedbackBanner.className = 'feedback-banner is-wrong';
+      els.feedbackIcon.textContent = '💡';
+      els.feedbackTitle.textContent = 'Hampir tepat! Yuk ingat lagi:';
+      els.feedbackDetail.textContent = `${q.hint} (${q.explanation})`;
+    }
+
+    updateProgressUI();
+    els.btnNextQuestion.textContent =
+      session.index === session.post.questions.length - 1 ? 'Lihat Hasil 🏆' : 'Lanjut ➡️';
+    els.feedbackBanner.hidden = false;
+    els.btnNextQuestion.focus();
+  }
+
+  // ---- MECHANIC 1: LISTEN & TAP ----
+  function renderListenTap(q) {
+    const hero = document.createElement('div');
+    hero.className = 'audio-hero';
+
+    const playBtn = document.createElement('button');
+    playBtn.type = 'button';
+    playBtn.className = 'btn-audio-big';
+    playBtn.innerHTML = '<span aria-hidden="true">🔊</span> Putar Suara';
+    playBtn.addEventListener('click', () => speakEnglish(q.audioText));
+
+    const wordChip = document.createElement('span');
+    wordChip.className = 'audio-word-chip';
+    wordChip.lang = 'en';
+    wordChip.textContent = q.displayWord;
+
+    hero.append(playBtn, wordChip);
+    els.questionCard.appendChild(hero);
+
+    // Auto-speak word for Grade 1-2 friendliness
+    speakEnglish(q.audioText);
+
+    const grid = document.createElement('div');
+    grid.className = 'options-grid';
+
+    q.options.forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'option-card';
+      btn.innerHTML = `
+        <span class="option-emoji" aria-hidden="true">${opt.emoji}</span>
+        <span>${opt.label}</span>
+      `;
+      btn.addEventListener('click', () => {
+        if (session.answered) return;
+        grid.querySelectorAll('button').forEach((b) => (b.disabled = true));
+        btn.classList.add(opt.correct ? 'correct' : 'wrong');
+        if (!opt.correct) {
+          const correctIdx = q.options.findIndex((o) => o.correct);
+          if (correctIdx >= 0) grid.children[correctIdx].classList.add('correct');
+        }
+        handleAnswer(opt.correct, q);
+      });
+      grid.appendChild(btn);
+    });
+
+    els.questionCard.appendChild(grid);
+  }
+
+  // ---- MECHANIC 2: MATCH PAIR ----
+  function renderMatchPair(q) {
+    const board = document.createElement('div');
+    board.className = 'match-board';
+
+    const leftCol = document.createElement('div');
+    leftCol.className = 'match-col';
+    const rightCol = document.createElement('div');
+    rightCol.className = 'match-col';
+
+    const leftItems = shuffleArray(q.pairs.map((p, idx) => ({ idx, text: p.left, audio: p.leftAudio })));
+    const rightItems = shuffleArray(q.pairs.map((p, idx) => ({ idx, text: p.right })));
+
+    let selectedLeft = null;
+    let matchedCount = 0;
+    let hadMistake = false;
+
+    const leftButtons = new Map();
+    const rightButtons = new Map();
+
+    leftItems.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'match-item';
+      btn.innerHTML = `<span lang="en">${item.text}</span><span aria-hidden="true">🔊</span>`;
+      btn.addEventListener('click', () => {
+        if (btn.classList.contains('matched') || session.answered) return;
+        speakEnglish(item.audio);
+        leftButtons.forEach((b) => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedLeft = item.idx;
+      });
+      leftButtons.set(item.idx, btn);
+      leftCol.appendChild(btn);
+    });
+
+    rightItems.forEach((item) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'match-item';
+      btn.textContent = item.text;
+      btn.addEventListener('click', () => {
+        if (btn.classList.contains('matched') || session.answered || selectedLeft === null) return;
+        const lBtn = leftButtons.get(selectedLeft);
+
+        if (selectedLeft === item.idx) {
+          lBtn.classList.remove('selected');
+          lBtn.classList.add('matched');
+          btn.classList.add('matched');
+          lBtn.disabled = true;
+          btn.disabled = true;
+          selectedLeft = null;
+          matchedCount += 1;
+          playTone('correct');
+
+          if (matchedCount === q.pairs.length) {
+            handleAnswer(!hadMistake, q);
+          }
+        } else {
+          hadMistake = true;
+          playTone('wrong');
+          btn.classList.add('wrong-flash');
+          lBtn.classList.add('wrong-flash');
+          setTimeout(() => {
+            btn.classList.remove('wrong-flash');
+            lBtn.classList.remove('wrong-flash', 'selected');
+          }, 420);
+          selectedLeft = null;
+        }
+      });
+      rightButtons.set(item.idx, btn);
+      rightCol.appendChild(btn);
+    });
+
+    board.append(leftCol, rightCol);
+    els.questionCard.appendChild(board);
+  }
+
+  // ---- MECHANIC 3: SPELL FILL ----
+  function renderSpellFill(q) {
+    const display = document.createElement('div');
+    display.className = 'spell-display';
+
+    const topRow = document.createElement('div');
+    topRow.style.display = 'flex';
+    topRow.style.alignItems = 'center';
+    topRow.style.gap = '12px';
+
+    const emojiSpan = document.createElement('span');
+    emojiSpan.style.fontSize = '2.6rem';
+    emojiSpan.setAttribute('aria-hidden', 'true');
+    emojiSpan.textContent = q.emoji;
+
+    const audioBtn = document.createElement('button');
+    audioBtn.type = 'button';
+    audioBtn.className = 'btn btn-secondary btn-sm';
+    audioBtn.textContent = '🔊 Dengarkan';
+    audioBtn.addEventListener('click', () => speakEnglish(q.audioText));
+
+    topRow.append(emojiSpan, audioBtn);
+
+    const slotsWrap = document.createElement('div');
+    slotsWrap.className = 'spell-letters';
+    slotsWrap.lang = 'en';
+
+    q.masked.forEach((ch, idx) => {
+      const slot = document.createElement('div');
+      slot.className = 'letter-slot' + (idx === q.missingIndex ? ' blank' : '');
+      slot.textContent = ch === '_' ? '?' : ch;
+      if (idx === q.missingIndex) slot.id = 'spell-missing-slot';
+      slotsWrap.appendChild(slot);
+    });
+
+    display.append(topRow, slotsWrap);
+    els.questionCard.appendChild(display);
+
+    const choicesWrap = document.createElement('div');
+    choicesWrap.className = 'letter-choices';
+
+    shuffleArray(q.choices).forEach((letter) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'letter-btn';
+      btn.textContent = letter;
+      btn.addEventListener('click', () => {
+        if (session.answered) return;
+        const isCorrect = letter === q.answer;
+        const missingSlot = document.getElementById('spell-missing-slot');
+        if (missingSlot) {
+          missingSlot.textContent = q.answer;
+          missingSlot.classList.remove('blank');
+        }
+        choicesWrap.querySelectorAll('button').forEach((b) => (b.disabled = true));
+        btn.classList.add(isCorrect ? 'correct' : 'wrong');
+        speakEnglish(q.audioText);
+        handleAnswer(isCorrect, q);
+      });
+      choicesWrap.appendChild(btn);
+    });
+
+    els.questionCard.appendChild(choicesWrap);
+  }
+
+  // ---- MECHANIC 4: WORD SCRAMBLE ----
+  function renderWordScramble(q) {
+    const hintBar = document.createElement('div');
+    hintBar.className = 'sentence-box';
+    hintBar.innerHTML = `
+      <span class="sentence-emoji" aria-hidden="true">${q.emoji || '🧱'}</span>
+      <p class="sentence-text">Ketuk kata-kata di bawah secara berurutan!</p>
+    `;
+    els.questionCard.appendChild(hintBar);
+
+    const answerZone = document.createElement('div');
+    answerZone.className = 'scramble-answer-zone';
+    answerZone.lang = 'en';
+    answerZone.setAttribute('aria-label', 'Area susunan kalimat');
+
+    const bankZone = document.createElement('div');
+    bankZone.className = 'scramble-bank';
+    bankZone.lang = 'en';
+
+    const pool = shuffleArray(q.target.map((word, idx) => ({ id: idx, word })));
+    const selected = [];
+
+    function renderZones() {
+      answerZone.innerHTML = '';
+      if (selected.length === 0) {
+        const placeholder = document.createElement('span');
+        placeholder.style.color = '#64748b';
+        placeholder.style.fontWeight = '700';
+        placeholder.textContent = 'Ketuk kata di bawah untuk menyusun kalimat...';
+        answerZone.appendChild(placeholder);
+      } else {
+        selected.forEach((item, pos) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'word-chip placed';
+          chip.textContent = item.word;
+          chip.disabled = session.answered;
+          chip.addEventListener('click', () => {
+            if (session.answered) return;
+            selected.splice(pos, 1);
+            renderZones();
+          });
+          answerZone.appendChild(chip);
+        });
+      }
+
+      bankZone.innerHTML = '';
+      pool.forEach((item) => {
+        const used = selected.some((s) => s.id === item.id);
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'word-chip';
+        chip.textContent = item.word;
+        chip.disabled = used || session.answered;
+        chip.addEventListener('click', () => {
+          if (session.answered) return;
+          selected.push(item);
+          speakEnglish(item.word);
+          renderZones();
+        });
+        bankZone.appendChild(chip);
+      });
+
+      checkBtn.disabled = selected.length !== q.target.length || session.answered;
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'scramble-actions';
+
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'btn btn-secondary btn-sm';
+    resetBtn.textContent = '🔄 Ulangi Susunan';
+    resetBtn.addEventListener('click', () => {
+      if (session.answered) return;
+      selected.length = 0;
+      renderZones();
+    });
+
+    const checkBtn = document.createElement('button');
+    checkBtn.type = 'button';
+    checkBtn.className = 'btn btn-primary btn-sm';
+    checkBtn.textContent = '✅ Periksa Kalimat';
+    checkBtn.addEventListener('click', () => {
+      if (session.answered) return;
+      const built = selected.map((s) => s.word).join(' ');
+      const expected = q.target.join(' ');
+      speakEnglish(q.audioText);
+      handleAnswer(built === expected, q);
+      renderZones();
+    });
+
+    actions.append(checkBtn, resetBtn);
+    els.questionCard.append(answerZone, bankZone, actions);
+    renderZones();
+  }
+
+  // ---- MECHANIC 5: FILL IN THE BLANK ----
+  function renderFillBlank(q) {
+    const box = document.createElement('div');
+    box.className = 'sentence-box';
+    box.innerHTML = `
+      <span class="sentence-emoji" aria-hidden="true">${q.emoji || '✍️'}</span>
+      <p class="sentence-text" lang="en">${q.sentence}</p>
+    `;
+    els.questionCard.appendChild(box);
+
+    renderChoiceButtons(q, q.choices, q.answer);
+  }
+
+  // ---- MECHANIC 6A: MINI READING ----
+  function renderMiniReading(q) {
+    const box = document.createElement('div');
+    box.className = 'reading-box';
+
+    const header = document.createElement('div');
+    header.className = 'reading-header';
+    const title = document.createElement('h3');
+    title.className = 'reading-title';
+    title.lang = 'en';
+    title.textContent = q.passageTitle;
+
+    const listenBtn = document.createElement('button');
+    listenBtn.type = 'button';
+    listenBtn.className = 'btn btn-secondary btn-sm';
+    listenBtn.textContent = '🔊 Dengarkan Bacaan';
+    listenBtn.addEventListener('click', () => speakEnglish(q.audioText));
+
+    header.append(title, listenBtn);
+
+    const text = document.createElement('p');
+    text.className = 'reading-text';
+    text.lang = 'en';
+    text.textContent = q.passage;
+
+    box.append(header, text);
+    els.questionCard.appendChild(box);
+
+    const qText = document.createElement('p');
+    qText.className = 'reading-question';
+    qText.lang = 'en';
+    qText.textContent = '❓ ' + q.question;
+    els.questionCard.appendChild(qText);
+
+    renderChoiceButtons(q, q.choices, q.answer);
+  }
+
+  // ---- MECHANIC 6B: DIALOG CHAT ----
+  function renderDialogChat(q) {
+    const box = document.createElement('div');
+    box.className = 'chat-box';
+
+    q.dialogue.forEach((line) => {
+      const isMe = line.speaker === 'Kamu';
+      const row = document.createElement('div');
+      row.className = 'chat-row' + (isMe ? ' me' : '');
+
+      row.innerHTML = `
+        <span class="chat-avatar" aria-hidden="true">${line.avatar}</span>
+        <div class="chat-bubble">
+          <span class="chat-speaker">${line.speaker}</span>
+          <span lang="en">${line.text}</span>
+        </div>
+      `;
+      box.appendChild(row);
+    });
+
+    const audioBtn = document.createElement('button');
+    audioBtn.type = 'button';
+    audioBtn.className = 'btn btn-secondary btn-sm';
+    audioBtn.style.marginBottom = '14px';
+    audioBtn.textContent = '🔊 Dengarkan Dialog';
+    audioBtn.addEventListener('click', () => speakEnglish(q.audioText));
+
+    els.questionCard.append(box, audioBtn);
+    renderChoiceButtons(q, q.choices, q.answer);
+  }
+
+  function renderChoiceButtons(q, choices, answer) {
+    const list = document.createElement('div');
+    list.className = 'choices-list';
+
+    shuffleArray(choices).forEach((choice) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice-btn';
+      btn.lang = 'en';
+      btn.textContent = choice;
+      btn.addEventListener('click', () => {
+        if (session.answered) return;
+        const isCorrect = choice === answer;
+        list.querySelectorAll('button').forEach((b) => {
+          b.disabled = true;
+          if (b.textContent === answer) b.classList.add('correct');
+        });
+        if (!isCorrect) btn.classList.add('wrong');
+        if (q.audioText) speakEnglish(q.audioText);
+        handleAnswer(isCorrect, q);
+      });
+      list.appendChild(btn);
+    });
+
+    els.questionCard.appendChild(list);
+  }
+
+  // =========================================================================
+  // FINISH STAGE & STAR CALCULATION
+  // =========================================================================
+  function finishStage(timedOut = false) {
+    stopTimer();
+    const profile = getActiveProfile();
+    const total = session.post.questions.length;
+    const accuracy = Math.round((session.correctCount / total) * 100);
+
+    let earnedStars = 0;
+    if (accuracy >= 100) earnedStars = 3;
+    else if (accuracy >= 80) earnedStars = 2;
+    else if (accuracy >= 60) earnedStars = 1;
+
+    const prevStars = profile.stars[session.post.id] || 0;
+    const wasCompleted = isIslandCompleted(profile, session.island);
+
+    if (earnedStars > prevStars) {
+      profile.stars[session.post.id] = earnedStars;
+    }
+    profile.playedPosts[session.post.id] = true;
+    profile.sessionsCount = (profile.sessionsCount || 0) + 1;
+
+    // Record mistakes for parent/teacher report (keep last 25)
+    session.wrongItems.forEach((detail) => {
+      profile.mistakes.unshift({
+        islandName: session.island.name,
+        grade: session.island.grade,
+        postTitle: session.post.title,
+        detail
+      });
+    });
+    profile.mistakes = profile.mistakes.slice(0, 25);
+    saveStore();
+
+    // Result Modal UI
+    els.resultStars.textContent = formatStarsVisual(earnedStars);
+    els.resultCorrect.textContent = `${session.correctCount} / ${total}`;
+    els.resultAccuracy.textContent = `${accuracy}%`;
+    els.resultCombo.textContent = `${session.bestCombo}x`;
+
+    if (timedOut) {
+      els.resultTitle.textContent = 'Waktu Habis! ⏱️';
+      els.resultSubtitle.textContent = 'Tidak apa-apa, kamu bisa mencoba lagi atau memakai Mode Santai.';
+    } else if (earnedStars === 3) {
+      els.resultTitle.textContent = 'Sempurna! Bintang Penuh! 🌟';
+      els.resultSubtitle.textContent = `Hebat, ${profile.name}! Kamu menguasai materi ${session.post.title}.`;
+      playTone('win');
+      launchConfetti();
+    } else if (earnedStars >= 1) {
+      els.resultTitle.textContent = 'Kerja Bagus! 🎉';
+      els.resultSubtitle.textContent = `Kamu lulus Pos ${session.post.number}: ${session.post.title}!`;
+      playTone('win');
+    } else {
+      const minCorrect = Math.ceil(total * 0.6);
+      els.resultTitle.textContent = 'Yuk Coba Lagi! 💪';
+      els.resultSubtitle.textContent = `Butuh minimal 60% benar (${minCorrect}/${total}) untuk meraih ⭐1 dan membuka pos berikutnya.`;
+    }
+
+    // Unlock notification
+    const nowCompleted = isIslandCompleted(profile, session.island);
+    const unlockMessages = [];
+    if (earnedStars >= 1 && prevStars === 0 && session.post.number < session.island.posts.length) {
+      unlockMessages.push(`🔓 Pos ${session.post.number + 1} di ${session.island.name} kini terbuka!`);
+    }
+    if (nowCompleted && !wasCompleted) {
+      unlockMessages.push(`🏅 Stempel baru terbuka di Paspor: ${session.island.badgeIcon} ${session.island.badgeName}!`);
+    }
+    if (unlockMessages.length > 0) {
+      els.resultUnlock.hidden = false;
+      els.resultUnlock.textContent = unlockMessages.join(' ');
+    } else {
+      els.resultUnlock.hidden = true;
+    }
+
+    // Missed review
+    if (session.wrongItems.length > 0) {
+      els.resultReview.hidden = false;
+      els.resultReviewList.innerHTML = '';
+      session.wrongItems.forEach((txt) => {
+        const li = document.createElement('li');
+        li.textContent = txt;
+        els.resultReviewList.appendChild(li);
+      });
+    } else {
+      els.resultReview.hidden = true;
+    }
+
+    els.resultDialog.showModal();
+  }
+
+  // =========================================================================
+  // MODALS: MINI DICTIONARY, PASSPORT, TEACHER/PARENT REPORT
+  // =========================================================================
+  function openDictionary() {
+    const profile = getActiveProfile();
+
+    // Populate filter once
+    if (els.dictFilter.options.length <= 1) {
+      window.ISLANDS.forEach((isl) => {
+        const opt = document.createElement('option');
+        opt.value = isl.id;
+        opt.textContent = `${isl.icon} Kelas ${isl.grade} — ${isl.name}`;
+        els.dictFilter.appendChild(opt);
+      });
+    }
+
+    renderDictionaryCards(profile, els.dictFilter.value);
+    els.dictionaryDialog.showModal();
+  }
+
+  function renderDictionaryCards(profile, filterIslandId) {
+    els.dictGrid.innerHTML = '';
+    const unlockedWords = [];
+
+    window.ISLANDS.forEach((island) => {
+      if (filterIslandId !== 'all' && island.id !== filterIslandId) return;
+      island.posts.forEach((post, idx) => {
+        // Show vocab from played posts OR unlocked pos 1 of active island so it's immediately useful
+        const isAvailable =
+          profile.playedPosts[post.id] ||
+          (profile.stars[post.id] || 0) > 0 ||
+          (island.id === activeIslandId && idx === 0);
+        if (isAvailable) {
+          post.vocab.forEach((v) => {
+            unlockedWords.push({ ...v, islandName: island.name, grade: island.grade });
+          });
+        }
+      });
+    });
+
+    els.dictCount.textContent = `${unlockedWords.length} kosakata tersedia`;
+
+    if (unlockedWords.length === 0) {
+      els.dictGrid.innerHTML =
+        '<p class="modal-lead">Mainkan pos di pulau ini dulu untuk membuka kartu kosakata!</p>';
+      return;
+    }
+
+    unlockedWords.forEach((v) => {
+      const card = document.createElement('div');
+      card.className = 'vocab-card';
+      card.innerHTML = `
+        <div class="vocab-top">
+          <span class="vocab-emoji" aria-hidden="true">${v.emoji}</span>
+          <button type="button" class="speak-mini-btn" aria-label="Dengarkan ${v.en}">🔊</button>
+        </div>
+        <span class="vocab-en" lang="en">${v.en}</span>
+        <span class="vocab-id">${v.id}</span>
+        <span class="vocab-ex" lang="en">"${v.example}"</span>
+      `;
+      card.querySelector('.speak-mini-btn').addEventListener('click', () => speakEnglish(v.en));
+      els.dictGrid.appendChild(card);
+    });
+  }
+
+  function openPassport() {
+    const profile = getActiveProfile();
+    const totalStars = getTotalStars(profile);
+    const earnedBadges = window.ISLANDS.filter((i) => isIslandCompleted(profile, i)).length;
+
+    els.passportHero.innerHTML = `
+      <span class="passport-avatar" aria-hidden="true">${profile.avatar}</span>
+      <div>
+        <h2 style="margin:0 0 4px;">${escapeHtml(profile.name)}</h2>
+        <p style="margin:0; font-weight:800; color:#475569;">
+          ⭐ ${totalStars} / ${getMaxTotalStars()} Bintang · 🏅 ${earnedBadges} / ${window.ISLANDS.length} Stempel Pulau
+        </p>
+      </div>
+    `;
+
+    els.badgeGrid.innerHTML = '';
+    window.ISLANDS.forEach((island) => {
+      const earned = isIslandCompleted(profile, island);
+      const stars = getIslandStars(profile, island);
+      const card = document.createElement('div');
+      card.className = 'badge-card ' + (earned ? 'earned' : 'locked');
+      card.innerHTML = `
+        <span class="badge-emoji" aria-hidden="true">${earned ? island.badgeIcon : '🔒'}</span>
+        <span class="badge-name">${island.badgeName}</span>
+        <span class="badge-sub">Kelas ${island.grade} · ⭐ ${stars}/${getIslandMaxStars(island)}</span>
+      `;
+      els.badgeGrid.appendChild(card);
+    });
+
+    els.passportDialog.showModal();
+  }
+
+  function openReport() {
+    const profile = getActiveProfile();
+    const totalStars = getTotalStars(profile);
+
+    let rowsHtml = '';
+    window.ISLANDS.forEach((island) => {
+      const stars = getIslandStars(profile, island);
+      const totalPosts = island.posts.length;
+      const donePosts = island.posts.filter((p) => (profile.stars[p.id] || 0) >= 1).length;
+      const status =
+        donePosts === totalPosts ? '✅ Tuntas' : donePosts > 0 ? '🟡 Sedang Belajar' : '⚪ Belum Mulai';
+      rowsHtml += `
+        <tr>
+          <td><strong>Kelas ${island.grade}</strong> · ${island.icon} ${island.name}</td>
+          <td>${donePosts} / ${totalPosts} Pos</td>
+          <td>⭐ ${stars} / ${getIslandMaxStars(island)}</td>
+          <td>${status}</td>
+        </tr>
+      `;
+    });
+
+    const mistakesHtml =
+      profile.mistakes.length > 0
+        ? `<ul style="margin:8px 0 0; padding-left:18px; font-weight:700; font-size:0.9rem;">
+            ${profile.mistakes
+              .slice(0, 6)
+              .map((m) => `<li><strong>Kelas ${m.grade} (${m.postTitle}):</strong> ${escapeHtml(m.detail)}</li>`)
+              .join('')}
+          </ul>`
+        : '<p style="margin:6px 0 0; color:#16a34a; font-weight:800;">Belum ada catatan kesalahan. Bagus sekali!</p>';
+
+    els.reportContent.innerHTML = `
+      <p class="modal-lead">
+        Siswa: <strong>${profile.avatar} ${escapeHtml(profile.name)}</strong> ·
+        Total Bintang: <strong>⭐ ${totalStars} / ${getMaxTotalStars()}</strong> ·
+        Total Sesi Dimainkan: <strong>${profile.sessionsCount || 0}</strong>
+      </p>
+      <table class="report-table">
+        <caption class="visually-hidden">Ringkasan progres belajar per kelas</caption>
+        <thead>
+          <tr>
+            <th scope="col">Pulau / Kelas</th>
+            <th scope="col">Pos Selesai</th>
+            <th scope="col">Bintang</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      <h2 class="section-heading">Materi yang Perlu Diulang</h2>
+      ${mistakesHtml}
+    `;
+
+    els.reportDialog.showModal();
+  }
+
+  // =========================================================================
+  // QR CODE / BARCODE ACCESS MODAL
+  // =========================================================================
+  function getBaseGameUrl() {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('kelas');
+      return url.toString();
+    } catch (_) {
+      return window.location.href;
+    }
+  }
+
+  function buildTargetUrl(baseUrl, gradeVal) {
+    const trimmed = (baseUrl || '').trim();
+    if (!trimmed) return '';
+    try {
+      const url = new URL(trimmed);
+      if (gradeVal && gradeVal !== 'all') {
+        url.searchParams.set('kelas', gradeVal);
+      } else {
+        url.searchParams.delete('kelas');
+      }
+      return url.toString();
+    } catch (_) {
+      return trimmed;
+    }
+  }
+
+  function drawQrToCanvas(canvas, text) {
+    const ctx = canvas.getContext('2d');
+    const size = canvas.width;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, size, size);
+
+    if (!text || typeof window.qrcode !== 'function') {
+      ctx.fillStyle = '#64748b';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Masukkan link valid', size / 2, size / 2);
+      return;
+    }
+
+    try {
+      const qr = window.qrcode(0, 'M');
+      qr.addData(text);
+      qr.make();
+      const count = qr.getModuleCount();
+      const margin = 16;
+      const cell = (size - margin * 2) / count;
+
+      ctx.fillStyle = '#0f172a';
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect(
+              Math.floor(margin + c * cell),
+              Math.floor(margin + r * cell),
+              Math.ceil(cell),
+              Math.ceil(cell)
+            );
+          }
+        }
+      }
+    } catch (_) {
+      ctx.fillStyle = '#dc2626';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Link terlalu panjang', size / 2, size / 2);
+    }
+  }
+
+  function updateQrPreview() {
+    const urlText = els.qrUrlInput.value.trim();
+    const gradeVal = els.qrGradeSelect.value;
+
+    const isLocal =
+      urlText.startsWith('file://') ||
+      urlText.includes('://localhost') ||
+      urlText.includes('://127.0.0.1');
+    els.qrLocalTip.hidden = !isLocal;
+
+    if (gradeVal === 'all') {
+      els.qrPosterSub.textContent = 'SD Kelas 1–6 · Scan untuk Bermain';
+    } else {
+      const isl = window.ISLANDS.find((i) => String(i.grade) === gradeVal);
+      els.qrPosterSub.textContent = isl
+        ? `${isl.icon} Kelas ${isl.grade} — ${isl.name}`
+        : `Kelas ${gradeVal}`;
+    }
+
+    els.qrPosterUrl.textContent = urlText;
+    drawQrToCanvas(els.qrCanvas, urlText);
+  }
+
+  function openQrDialog() {
+    const activeIsland = window.ISLANDS.find((i) => i.id === activeIslandId);
+    els.qrGradeSelect.value = 'all';
+    if (!els.qrUrlInput.value.trim()) {
+      els.qrUrlInput.value = getBaseGameUrl();
+    } else if (activeIsland) {
+      els.qrUrlInput.value = buildTargetUrl(els.qrUrlInput.value, 'all');
+    }
+    updateQrPreview();
+    els.qrDialog.showModal();
+  }
+
+  function downloadQrPoster() {
+    const urlText = els.qrUrlInput.value.trim();
+    const subText = els.qrPosterSub.textContent;
+    const poster = document.createElement('canvas');
+    poster.width = 540;
+    poster.height = 680;
+    const ctx = poster.getContext('2d');
+
+    // Background
+    ctx.fillStyle = '#fffbeb';
+    ctx.fillRect(0, 0, poster.width, poster.height);
+
+    // Outer border
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 10;
+    ctx.strokeRect(14, 14, poster.width - 28, poster.height - 28);
+
+    // Header
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 30px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('English Island Adventure', poster.width / 2, 74);
+
+    ctx.fillStyle = '#475569';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText(subText, poster.width / 2, 112);
+
+    // QR Canvas box
+    const qrTemp = document.createElement('canvas');
+    qrTemp.width = 400;
+    qrTemp.height = 400;
+    drawQrToCanvas(qrTemp, urlText);
+    ctx.drawImage(qrTemp, 70, 140);
+
+    // Footer instruction, URL & creator credit
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.fillText('Arahkan kamera HP untuk mulai bermain!', poster.width / 2, 578);
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '13px sans-serif';
+    const shortUrl = urlText.length > 56 ? urlText.slice(0, 53) + '...' : urlText;
+    ctx.fillText(shortUrl, poster.width / 2, 608);
+
+    ctx.fillStyle = '#b91c1c';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText('Karya: Mario Fahmi Syahrial, M.Pd', poster.width / 2, 642);
+
+    const link = document.createElement('a');
+    link.download = 'QR-English-Island.png';
+    link.href = poster.toDataURL('image/png');
+    link.click();
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // =========================================================================
+  // EVENT LISTENERS & DIALOG FALLBACKS
+  // =========================================================================
+  function setupDialogFallbacks() {
+    const dialogs = document.querySelectorAll('dialog[closedby="any"]');
+
+    // Reset returnValue on close per Modern Web Guidance
+    dialogs.forEach((dialog) => {
+      dialog.addEventListener('close', () => {
+        dialog.returnValue = '';
+      });
+    });
+
+    // Fallback light-dismiss for browsers without closedBy support (e.g. Safari)
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const outside = (e, dialog) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      dialogs.forEach((dialog) => {
+        let pressedOutside = false;
+        dialog.addEventListener('pointerdown', (e) => {
+          pressedOutside = outside(e, dialog);
+        });
+        dialog.addEventListener('pointerup', (e) => {
+          if (pressedOutside && outside(e, dialog)) dialog.close();
+        });
+      });
+    }
+  }
+
+  function initEvents() {
+    setupDialogFallbacks();
+
+    // Sound toggle
+    els.btnSound.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      els.btnSound.setAttribute('aria-pressed', String(soundEnabled));
+      els.btnSound.setAttribute('aria-label', soundEnabled ? 'Suara aktif' : 'Suara dimatikan');
+      els.soundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+      if (!soundEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    // Save player name
+    const saveNameAction = () => {
+      const val = els.nameInput.value.trim();
+      if (!val) return;
+      const profile = getActiveProfile();
+      profile.name = val;
+      saveStore();
+      renderProfile();
+      els.btnSaveName.textContent = 'Tersimpan ✓';
+      setTimeout(() => (els.btnSaveName.textContent = 'Simpan'), 1200);
+    };
+    els.btnSaveName.addEventListener('click', saveNameAction);
+    els.nameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') saveNameAction();
+    });
+
+    // Switch student profile
+    els.profileSelect.addEventListener('change', (e) => {
+      store.activeProfileId = e.target.value;
+      saveStore();
+      renderMap();
+    });
+
+    // Timer toggle for Grade 3-6
+    els.btnToggleTimer.addEventListener('click', () => {
+      timerEnabled = !timerEnabled;
+      renderActiveIsland();
+    });
+
+    // Game navigation
+    els.btnExitGame.addEventListener('click', () => {
+      stopTimer();
+      session = null;
+      renderMap();
+    });
+
+    els.btnNextQuestion.addEventListener('click', () => {
+      if (!session) return;
+      if (session.index < session.post.questions.length - 1) {
+        session.index += 1;
+        renderQuestion();
+      } else {
+        finishStage(false);
+      }
+    });
+
+    // Result dialog actions
+    els.btnReplayStage.addEventListener('click', () => {
+      const { island, post } = session;
+      els.resultDialog.close();
+      startStage(island, post);
+    });
+
+    els.resultDialog.addEventListener('close', () => {
+      if (session && !els.gameView.hidden) {
+        // Only return to map if replay wasn't clicked immediately
+        const stillInSameFinishedStage =
+          session.index === session.post.questions.length - 1 && session.answered;
+        if (stillInSameFinishedStage) {
+          session = null;
+          renderMap();
+        }
+      }
+    });
+
+    // Top bar modal openers
+    els.btnDictionary.addEventListener('click', openDictionary);
+    els.dictFilter.addEventListener('change', () => {
+      renderDictionaryCards(getActiveProfile(), els.dictFilter.value);
+    });
+
+    els.btnPassport.addEventListener('click', openPassport);
+    els.btnReport.addEventListener('click', openReport);
+    els.btnQr.addEventListener('click', openQrDialog);
+
+    els.qrGradeSelect.addEventListener('change', () => {
+      els.qrUrlInput.value = buildTargetUrl(els.qrUrlInput.value || getBaseGameUrl(), els.qrGradeSelect.value);
+      updateQrPreview();
+    });
+
+    els.qrUrlInput.addEventListener('input', updateQrPreview);
+
+    els.btnCopyUrl.addEventListener('click', async () => {
+      const val = els.qrUrlInput.value.trim();
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        els.btnCopyUrl.textContent = '✓ Tersalin';
+        setTimeout(() => (els.btnCopyUrl.textContent = '📋 Salin'), 1400);
+      } catch (_) {
+        els.qrUrlInput.select();
+        document.execCommand('copy');
+      }
+    });
+
+    els.btnDownloadQr.addEventListener('click', downloadQrPoster);
+    els.btnPrintQr.addEventListener('click', () => window.print());
+
+    // Add new student profile
+    els.btnNewStudent.addEventListener('click', () => {
+      const name = window.prompt('Masukkan nama siswa baru:', '');
+      if (!name || !name.trim()) return;
+      const randomAvatar = window.AVATARS[store.profiles.length % window.AVATARS.length].emoji;
+      const newProfile = createProfile(name.trim(), randomAvatar);
+      store.profiles.push(newProfile);
+      store.activeProfileId = newProfile.id;
+      saveStore();
+      els.reportDialog.close();
+      renderMap();
+    });
+
+    // Reset current student progress
+    els.btnResetProgress.addEventListener('click', () => {
+      const profile = getActiveProfile();
+      const ok = window.confirm(`Yakin ingin mereset semua bintang dan progres untuk ${profile.name}?`);
+      if (!ok) return;
+      profile.stars = {};
+      profile.playedPosts = {};
+      profile.mistakes = [];
+      profile.sessionsCount = 0;
+      saveStore();
+      els.reportDialog.close();
+      renderMap();
+    });
+  }
+
+  // ---- BOOT ----
+  (function applyGradeFromUrl() {
+    try {
+      const kelas = new URLSearchParams(window.location.search).get('kelas');
+      if (kelas) {
+        const match = window.ISLANDS.find((i) => String(i.grade) === kelas);
+        if (match) activeIslandId = match.id;
+      }
+    } catch (_) {
+      // ignore URL errors
+    }
+  })();
+
+  initEvents();
+  renderMap();
+})();
