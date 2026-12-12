@@ -1453,6 +1453,7 @@ dialog::backdrop {
   padding: 0;
   width: min(560px, calc(100vw - 28px));
   max-height: calc(100vh - 36px);
+  max-height: calc(100dvh - 20px);
   box-shadow: 0 24px 50px -12px rgba(15, 23, 42, 0.35);
   background: var(--surface);
   color: var(--ink);
@@ -1804,6 +1805,12 @@ dialog::backdrop {
 }
 
 /* Report Modal */
+.table-scroll-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .report-table {
   width: 100%;
   border-collapse: collapse;
@@ -2210,10 +2217,11 @@ dialog::backdrop {
 
 .pron-quiz-word {
   font-family: 'Fredoka', sans-serif;
-  font-size: 2.3rem;
+  font-size: clamp(1.5rem, 7vw, 2.3rem);
   font-weight: 700;
   color: #0f172a;
   margin-bottom: 4px;
+  overflow-wrap: anywhere;
 }
 
 .pron-quiz-meaning {
@@ -2371,7 +2379,8 @@ dialog::backdrop {
   color: #0f172a;
 }
 
-.mobile-bottom-nav {
+.mobile-bottom-nav,
+.mobile-swipe-hint {
   display: none;
 }
 
@@ -2441,7 +2450,16 @@ dialog::backdrop {
     display: none !important;
   }
 
-  /* 1-row horizontal swipe carousel for 7 islands */
+  /* 1-row horizontal swipe carousel for 8 islands */
+  .mobile-swipe-hint {
+    display: block;
+    margin: 0 0 6px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+
   .island-tabs {
     display: flex;
     flex-wrap: nowrap;
@@ -2490,9 +2508,94 @@ dialog::backdrop {
     padding: 8px 14px;
   }
 
+  /* Tighter modal & result sizing on smartphones */
+  .modal-dialog,
+  .modal-dialog.modal-lg {
+    width: calc(100vw - 16px);
+    border-radius: var(--radius-md);
+  }
+
+  .modal-inner {
+    padding: 14px;
+  }
+
+  .modal-title {
+    font-size: 1.25rem;
+  }
+
+  .result-stats {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .stat-box {
+    padding: 8px 6px;
+  }
+
+  .stat-box strong {
+    font-size: 1rem;
+  }
+
+  /* Reclaim space & kid-friendly touch targets in Pulau Ucapan */
+  .pron-inline-stage {
+    padding: 12px 10px;
+  }
+
+  .az-btn {
+    min-width: 40px;
+    min-block-size: 40px;
+    font-size: 0.9rem;
+  }
+
+  .pron-mini-btn {
+    min-block-size: 40px;
+    padding: 6px 6px;
+    font-size: 0.8rem;
+  }
+
+  .report-table th,
+  .report-table td {
+    padding: 7px 8px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  .report-table th:first-child,
+  .report-table td:first-child {
+    white-space: normal;
+    min-width: 120px;
+  }
+
   .game-view {
     padding: 14px;
     border-radius: var(--radius-md);
+  }
+
+  .game-topbar {
+    gap: 8px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+
+  .game-meta {
+    min-width: 150px;
+    gap: 4px;
+  }
+
+  .game-pos-title {
+    font-size: 0.98rem;
+  }
+
+  .game-badges {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .difficulty-pill,
+  .combo-pill,
+  .timer-pill {
+    padding: 4px 9px;
+    font-size: 0.78rem;
   }
 
   .q-prompt {
@@ -2525,7 +2628,7 @@ dialog::backdrop {
   /* Sticky thumb-friendly feedback banner above bottom nav */
   .feedback-banner {
     position: sticky;
-    bottom: 68px;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
     z-index: 40;
     padding: 12px 14px;
     box-shadow: 0 -6px 22px rgba(15, 23, 42, 0.16);
@@ -2598,9 +2701,12 @@ dialog::backdrop {
   .choices-list {
     grid-template-columns: 1fr;
   }
+}
 
-  .result-stats {
-    grid-template-columns: 1fr;
+@media (max-width: 480px) {
+  .modal-actions .btn,
+  .report-footer-actions .btn {
+    width: 100%;
   }
 }
 

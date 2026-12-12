@@ -1897,26 +1897,28 @@
 
     const historyRows = Array.isArray(profile.history) && profile.history.length > 0
       ? `<h2 class="section-heading" style="margin-top:16px;">Riwayat Evaluasi Terakhir</h2>
-         <table class="report-table">
-           <thead>
-             <tr>
-               <th scope="col">Tanggal</th>
-               <th scope="col">Materi</th>
-               <th scope="col">Level</th>
-               <th scope="col">Nilai</th>
-             </tr>
-           </thead>
-           <tbody>
-             ${profile.history.slice(0, 6).map((h) => `
+         <div class="table-scroll-wrap">
+           <table class="report-table">
+             <thead>
                <tr>
-                 <td>${escapeHtml(h.dateStr)}</td>
-                 <td>Kls ${h.grade} · ${escapeHtml(h.postTitle)}</td>
-                 <td style="text-transform:capitalize;">${escapeHtml(h.difficulty || 'normal')}</td>
-                 <td><strong>${h.accuracy}</strong> (${h.correctCount}/${h.total}) · ${escapeHtml(h.predikat)}</td>
+                 <th scope="col">Tanggal</th>
+                 <th scope="col">Materi</th>
+                 <th scope="col">Level</th>
+                 <th scope="col">Nilai</th>
                </tr>
-             `).join('')}
-           </tbody>
-         </table>`
+             </thead>
+             <tbody>
+               ${profile.history.slice(0, 6).map((h) => `
+                 <tr>
+                   <td>${escapeHtml(h.dateStr)}</td>
+                   <td>Kls ${h.grade} · ${escapeHtml(h.postTitle)}</td>
+                   <td style="text-transform:capitalize;">${escapeHtml(h.difficulty || 'normal')}</td>
+                   <td><strong>${h.accuracy}</strong> (${h.correctCount}/${h.total}) · ${escapeHtml(h.predikat)}</td>
+                 </tr>
+               `).join('')}
+             </tbody>
+           </table>
+         </div>`
       : '';
 
     els.reportContent.innerHTML = `
@@ -1925,18 +1927,20 @@
         Total Bintang: <strong>⭐ ${totalStars} / ${getMaxTotalStars()}</strong> ·
         Total Sesi Dimainkan: <strong>${profile.sessionsCount || 0}</strong>
       </p>
-      <table class="report-table">
-        <caption class="visually-hidden">Ringkasan progres belajar per kelas</caption>
-        <thead>
-          <tr>
-            <th scope="col">Pulau / Kelas</th>
-            <th scope="col">Pos Selesai</th>
-            <th scope="col">Bintang</th>
-            <th scope="col">Status</th>
-          </tr>
-        </thead>
-        <tbody>${rowsHtml}</tbody>
-      </table>
+      <div class="table-scroll-wrap">
+        <table class="report-table">
+          <caption class="visually-hidden">Ringkasan progres belajar per kelas</caption>
+          <thead>
+            <tr>
+              <th scope="col">Pulau / Kelas</th>
+              <th scope="col">Pos Selesai</th>
+              <th scope="col">Bintang</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
       ${historyRows}
       <h2 class="section-heading">Materi yang Perlu Diulang</h2>
       ${mistakesHtml}
