@@ -12,6 +12,8 @@
   let store = loadStore();
   let activeIslandId = window.ISLANDS[0].id;
   let soundEnabled = true;
+  let preferredAccent = 'en-GB';
+  let cachedVoices = [];
   let difficulty = 'normal'; // 'easy' | 'normal' | 'hard'
   let sessionNameConfirmed = false;
   let audioCtx = null;
@@ -98,6 +100,17 @@
     btnReplayStage: document.getElementById('btn-replay-stage'),
 
     dictionaryDialog: document.getElementById('dictionary-dialog'),
+    btnDictTabUk: document.getElementById('btn-dict-tab-uk'),
+    btnDictTabIsland: document.getElementById('btn-dict-tab-island'),
+    dictUkView: document.getElementById('dict-uk-view'),
+    dictIslandView: document.getElementById('dict-island-view'),
+    dictUkSearch: document.getElementById('dict-uk-search'),
+    dictUkCount: document.getElementById('dict-uk-count'),
+    dictUkAz: document.getElementById('dict-uk-az'),
+    dictUkToast: document.getElementById('dict-uk-toast'),
+    dictUkGrid: document.getElementById('dict-uk-grid'),
+    dictUkMoreWrap: document.getElementById('dict-uk-more-wrap'),
+    btnDictUkMore: document.getElementById('btn-dict-uk-more'),
     dictFilter: document.getElementById('dict-filter'),
     dictCount: document.getElementById('dict-count'),
     dictGrid: document.getElementById('dict-grid'),
@@ -125,6 +138,8 @@
 
     btnPronModeList: document.getElementById('btn-pron-mode-list'),
     btnPronModeQuiz: document.getElementById('btn-pron-mode-quiz'),
+    btnAccentGb: document.getElementById('btn-accent-gb'),
+    btnAccentUs: document.getElementById('btn-accent-us'),
     pronScorePill: document.getElementById('pron-score-pill'),
     pronMicNotice: document.getElementById('pron-mic-notice'),
     pronListView: document.getElementById('pron-list-view'),
@@ -139,6 +154,7 @@
     pronQuizStep: document.getElementById('pron-quiz-step'),
     pronQuizHits: document.getElementById('pron-quiz-hits'),
     pronQuizWord: document.getElementById('pron-quiz-word'),
+    pronQuizIpa: document.getElementById('pron-quiz-ipa'),
     pronQuizMeaning: document.getElementById('pron-quiz-meaning'),
     btnPqNormal: document.getElementById('btn-pq-normal'),
     btnPqSlow: document.getElementById('btn-pq-slow'),
@@ -287,16 +303,51 @@
   }
 
   // =========================================================================
-  // AUDIO (WEB SPEECH API + SOFT WEB AUDIO CHIMES)
+  // AUDIO (WEB SPEECH API en-GB BRITISH + SOFT WEB AUDIO CHIMES)
   // =========================================================================
-  function speakEnglish(text, rate = 0.88) {
+  function refreshVoices() {
+    if (!('speechSynthesis' in window) || typeof window.speechSynthesis.getVoices !== 'function') return;
+    try {
+      cachedVoices = window.speechSynthesis.getVoices() || [];
+    } catch (_) {
+      cachedVoices = [];
+    }
+  }
+
+  if ('speechSynthesis' in window) {
+    refreshVoices();
+    if ('onvoiceschanged' in window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = refreshVoices;
+    }
+  }
+
+  function pickVoice(langCode) {
+    if (!cachedVoices.length) refreshVoices();
+    if (!cachedVoices.length) return null;
+    const target = (langCode || 'en-GB').toLowerCase().replace('_', '-');
+    const exact = cachedVoices.filter(
+      (v) => v.lang && v.lang.toLowerCase().replace('_', '-') === target
+    );
+    if (exact.length) {
+      return (
+        exact.find((v) => /libby|sonia|ryan|george|hazel|daniel|kate|serena|uk|british|natural/i.test(v.name)) ||
+        exact[0]
+      );
+    }
+    const prefix = target.split('-')[0];
+    return cachedVoices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix)) || null;
+  }
+
+  function speakEnglish(text, rate = 0.88, langCode = preferredAccent) {
     if (!soundEnabled || !text || !('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = 'en-US';
+      utter.lang = langCode;
+      const voice = pickVoice(langCode);
+      if (voice) utter.voice = voice;
       utter.rate = rate;
-      utter.pitch = 1.05;
+      utter.pitch = 1.02;
       window.speechSynthesis.speak(utter);
     } catch (_) {
       // ignore speech errors
@@ -450,7 +501,7 @@
       els.islandTabs.appendChild(li);
     });
 
-    // Special Tab: Pulau Ucapan (Pronunciation Lab A-Z)
+    // Special Tab: Pulau Ucapan (British Pronunciation Lab A-Z 10,000 Kata)
     const pronLi = document.createElement('li');
     const pronBtn = document.createElement('button');
     pronBtn.type = 'button';
@@ -458,14 +509,14 @@
     pronBtn.style.setProperty('--tab-accent', '#2563eb');
     pronBtn.style.setProperty('--tab-soft', '#dbeafe');
     pronBtn.setAttribute('aria-current', activeIslandId === 'ucapan' ? 'page' : 'false');
-    const vocabCount = Array.isArray(window.DAILY_VOCAB) ? window.DAILY_VOCAB.length : 0;
+    const vocabCount = Array.isArray(window.BRITISH_DICT) ? window.BRITISH_DICT.length : 0;
     pronBtn.innerHTML = `
       <div class="tab-top">
-        <span class="tab-grade">Speaking A–Z</span>
+        <span class="tab-grade">British A–Z</span>
         <span class="tab-icon" aria-hidden="true">🎙️</span>
       </div>
       <span class="tab-name">Pulau Ucapan</span>
-      <span class="tab-stars">🗣️ ${vocabCount} Kata</span>
+      <span class="tab-stars">🇬🇧 ${vocabCount.toLocaleString('id-ID')} Kata</span>
     `;
     pronBtn.addEventListener('click', () => {
       activeIslandId = 'ucapan';
@@ -494,18 +545,19 @@
           border: '#bfdbfe'
         }
       });
-      document.title = '🎙️ Pulau Ucapan (Pronunciation A–Z) | English Island';
-      els.islandGradePill.textContent = 'Speaking A–Z · Semua Kelas';
-      els.islandModePill.textContent = 'Dengar Normal, Pelan & Tes Mikrofon';
-      els.islandTitle.textContent = '🎙️ Pulau Ucapan';
+      document.title = '🎙️ Pulau Ucapan — Kamus British 10.000 Kata | English Island';
+      els.islandGradePill.textContent = 'British English (UK) · A–Z';
+      els.islandModePill.textContent = '10.000 Kosakata + IPA & Audio en-GB';
+      els.islandTitle.textContent = '🎙️ Pulau Ucapan (British)';
       els.islandDesc.textContent =
-        'Latih pengucapan 1.200+ kosakata harian A–Z lengkap dengan suara normal (🔊), pelan (🐢), dan tes mikrofon (🎙️)!';
+        'Kamus lengkap 10.000 kosakata Bahasa Inggris British A–Z lengkap dengan transkripsi cara baca (IPA), audio aksen British 🇬🇧, dan tes mikrofon!';
       els.islandStars.textContent = `✅ ${pronMastered.size} Kata Tepat`;
       if (diffWrap) diffWrap.hidden = true;
       els.postGrid.hidden = true;
       if (els.pronInlineStage) els.pronInlineStage.hidden = false;
 
       if (els.pronMicNotice) els.pronMicNotice.hidden = Boolean(SpeechRecClass);
+      updateAccentButtons();
       updatePronScorePill();
       renderPronAzBar();
       renderPronList();
@@ -1542,12 +1594,142 @@
   }
 
   // =========================================================================
-  // MODALS: MINI DICTIONARY, PASSPORT, TEACHER/PARENT REPORT
+  // MODALS: MINI DICTIONARY & 10,000-WORD BRITISH DICTIONARY, PASSPORT, REPORT
   // =========================================================================
+  let dictActiveTab = 'uk';
+  let dictUkLetter = 'A';
+  let dictUkLimit = 40;
+
+  function setDictTab(tab) {
+    dictActiveTab = tab === 'island' ? 'island' : 'uk';
+    const isUk = dictActiveTab === 'uk';
+    if (els.dictUkView) els.dictUkView.hidden = !isUk;
+    if (els.dictIslandView) els.dictIslandView.hidden = isUk;
+    if (els.btnDictTabUk) {
+      els.btnDictTabUk.setAttribute('aria-pressed', String(isUk));
+      els.btnDictTabUk.className = isUk ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+    }
+    if (els.btnDictTabIsland) {
+      els.btnDictTabIsland.setAttribute('aria-pressed', String(!isUk));
+      els.btnDictTabIsland.className = !isUk ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+    }
+  }
+
+  function showDictUkToast(text, stateClass) {
+    if (!els.dictUkToast) return;
+    els.dictUkToast.hidden = false;
+    els.dictUkToast.className = 'pron-status-toast' + (stateClass ? ' ' + stateClass : '');
+    els.dictUkToast.textContent = text;
+  }
+
+  function renderDictUkAz() {
+    if (!els.dictUkAz) return;
+    const letters = ['ALL', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')];
+    els.dictUkAz.innerHTML = '';
+    letters.forEach((lt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'az-btn';
+      btn.textContent = lt === 'ALL' ? 'Semua' : lt;
+      btn.setAttribute('aria-pressed', String(dictUkLetter === lt));
+      btn.addEventListener('click', () => {
+        dictUkLetter = lt;
+        dictUkLimit = 40;
+        renderDictUkAz();
+        renderDictUkList();
+      });
+      els.dictUkAz.appendChild(btn);
+    });
+  }
+
+  function getFilteredDictUkWords() {
+    const query = (els.dictUkSearch ? els.dictUkSearch.value : '').trim().toLowerCase();
+    if (!query && dictUkLetter !== 'ALL') {
+      const byLetter = window.BRITISH_DICT_BY_LETTER || {};
+      return byLetter[dictUkLetter] || [];
+    }
+    const all = Array.isArray(window.BRITISH_DICT) ? window.BRITISH_DICT : [];
+    if (!query) return all;
+    return all.filter(
+      (item) => item.en.includes(query) || item.id.toLowerCase().includes(query)
+    );
+  }
+
+  function renderDictUkList() {
+    if (!els.dictUkGrid) return;
+    const filtered = getFilteredDictUkWords();
+    els.dictUkCount.textContent = `${filtered.length.toLocaleString('id-ID')} kata`;
+    els.dictUkGrid.innerHTML = '';
+
+    if (filtered.length === 0) {
+      els.dictUkGrid.innerHTML = '<p class="modal-lead">Kata tidak ditemukan. Coba kata kunci lain ya!</p>';
+      if (els.dictUkMoreWrap) els.dictUkMoreWrap.hidden = true;
+      return;
+    }
+
+    const slice = filtered.slice(0, dictUkLimit);
+    const frag = document.createDocumentFragment();
+    slice.forEach((item) => {
+      const card = document.createElement('div');
+      const isMastered = pronMastered.has(item.en);
+      card.className = 'pron-card' + (isMastered ? ' mastered' : '');
+      card.innerHTML = `
+        <span class="pron-word-en" lang="en-GB">${escapeHtml(item.en)}${isMastered ? ' ✅' : ''}</span>
+        <span class="pron-ipa" lang="en-GB">${escapeHtml(item.ipa || '')}</span>
+        <span class="pron-word-id">${escapeHtml(item.id)}</span>
+        <div class="pron-card-btns">
+          <button type="button" class="pron-mini-btn btn-norm" aria-label="Dengar ${escapeHtml(item.en)} British normal">🔊 UK</button>
+          <button type="button" class="pron-mini-btn btn-slow" aria-label="Dengar ${escapeHtml(item.en)} pelan">🐢 Pelan</button>
+          <button type="button" class="pron-mini-btn mic-btn" aria-label="Ucapkan ${escapeHtml(item.en)}">🎙️ Ucap</button>
+        </div>
+      `;
+
+      card.querySelector('.btn-norm').addEventListener('click', () => speakEnglish(item.en, 0.9, 'en-GB'));
+      card.querySelector('.btn-slow').addEventListener('click', () => speakEnglish(item.en, 0.56, 'en-GB'));
+
+      const micBtn = card.querySelector('.mic-btn');
+      micBtn.addEventListener('click', () => {
+        startSpeechCheck(
+          item.en,
+          () => {
+            micBtn.classList.add('listening');
+            micBtn.textContent = '🔴 Dengar...';
+            showDictUkToast(`🎙️ Ucapkan kata British: "${item.en}" ${item.ipa}`, '');
+          },
+          (res) => {
+            micBtn.classList.remove('listening');
+            micBtn.textContent = '🎙️ Ucap';
+            if (!res.supported) {
+              showDictUkToast('Browser ini belum mendukung tes mikrofon otomatis. Gunakan Chrome/Edge/Safari.', 'is-try');
+              return;
+            }
+            if (res.ok) {
+              pronMastered.add(item.en);
+              updatePronScorePill();
+              playTone('correct');
+              showDictUkToast(`✅ Hebat! Pengucapan "${item.en}" tepat!`, 'is-ok');
+              renderDictUkList();
+            } else if (res.error === 'not-allowed') {
+              showDictUkToast('⚠️ Izin mikrofon ditolak. Izinkan mikrofon di browser lalu coba lagi.', 'is-try');
+            } else {
+              playTone('wrong');
+              const heardInfo = res.heard ? ` Terdengar: "${res.heard}".` : ' Suara belum terdengar jelas.';
+              showDictUkToast(`💡 Belum tepat untuk "${item.en}".${heardInfo} Coba dengar 🐢 Pelan lalu ulangi!`, 'is-try');
+            }
+          }
+        );
+      });
+
+      frag.appendChild(card);
+    });
+    els.dictUkGrid.appendChild(frag);
+    if (els.dictUkMoreWrap) els.dictUkMoreWrap.hidden = filtered.length <= dictUkLimit;
+  }
+
   function openDictionary() {
     const profile = getActiveProfile();
 
-    // Populate filter once
+    // Populate island filter once
     if (els.dictFilter.options.length <= 1) {
       window.ISLANDS.forEach((isl) => {
         const opt = document.createElement('option');
@@ -1557,7 +1739,10 @@
       });
     }
 
+    renderDictUkAz();
+    renderDictUkList();
     renderDictionaryCards(profile, els.dictFilter.value);
+    setDictTab('uk');
     els.dictionaryDialog.showModal();
   }
 
@@ -2306,16 +2491,22 @@
   }
 
   // =========================================================================
-  // PRONUNCIATION LAB (A-Z DAILY VOCABULARY + SPEECH RECOGNITION)
+  // PRONUNCIATION LAB (10,000 BRITISH WORDS A-Z + SPEECH RECOGNITION)
   // =========================================================================
   const SpeechRecClass = window.SpeechRecognition || window.webkitSpeechRecognition || null;
   let activeRecognition = null;
   let pronLetter = 'A';
-  let pronLimit = 48;
+  let pronLimit = 40;
   let pronMastered = new Set();
   let pronQuizItems = [];
   let pronQuizIdx = 0;
   let pronQuizScore = 0;
+
+  function updateAccentButtons() {
+    const isGb = preferredAccent === 'en-GB';
+    if (els.btnAccentGb) els.btnAccentGb.setAttribute('aria-pressed', String(isGb));
+    if (els.btnAccentUs) els.btnAccentUs.setAttribute('aria-pressed', String(!isGb));
+  }
 
   function normalizeSpoken(str) {
     return String(str || '')
@@ -2338,7 +2529,7 @@
 
       const rec = new SpeechRecClass();
       activeRecognition = rec;
-      rec.lang = 'en-US';
+      rec.lang = preferredAccent || 'en-GB';
       rec.interimResults = false;
       rec.maxAlternatives = 5;
 
@@ -2401,7 +2592,7 @@
       btn.setAttribute('aria-pressed', String(pronLetter === lt));
       btn.addEventListener('click', () => {
         pronLetter = lt;
-        pronLimit = 48;
+        pronLimit = 40;
         renderPronAzBar();
         renderPronList();
       });
@@ -2410,21 +2601,22 @@
   }
 
   function getFilteredPronWords() {
-    const all = Array.isArray(window.DAILY_VOCAB) ? window.DAILY_VOCAB : [];
     const query = (els.pronSearchInput ? els.pronSearchInput.value : '').trim().toLowerCase();
-    return all.filter((item) => {
-      if (!query && pronLetter !== 'ALL' && item.letter !== pronLetter) return false;
-      if (query) {
-        return item.en.toLowerCase().includes(query) || item.id.toLowerCase().includes(query);
-      }
-      return true;
-    });
+    if (!query && pronLetter !== 'ALL') {
+      const byLetter = window.BRITISH_DICT_BY_LETTER || {};
+      return byLetter[pronLetter] || [];
+    }
+    const all = Array.isArray(window.BRITISH_DICT) ? window.BRITISH_DICT : [];
+    if (!query) return all;
+    return all.filter(
+      (item) => item.en.includes(query) || item.id.toLowerCase().includes(query)
+    );
   }
 
   function renderPronList() {
     if (!els.pronGrid) return;
     const filtered = getFilteredPronWords();
-    els.pronCount.textContent = `${filtered.length} kata`;
+    els.pronCount.textContent = `${filtered.length.toLocaleString('id-ID')} kata`;
     els.pronGrid.innerHTML = '';
 
     if (filtered.length === 0) {
@@ -2434,12 +2626,14 @@
     }
 
     const slice = filtered.slice(0, pronLimit);
+    const frag = document.createDocumentFragment();
     slice.forEach((item) => {
       const card = document.createElement('div');
       const isMastered = pronMastered.has(item.en.toLowerCase());
       card.className = 'pron-card' + (isMastered ? ' mastered' : '');
       card.innerHTML = `
-        <span class="pron-word-en" lang="en">${escapeHtml(item.en)}${isMastered ? ' ✅' : ''}</span>
+        <span class="pron-word-en" lang="en-GB">${escapeHtml(item.en)}${isMastered ? ' ✅' : ''}</span>
+        <span class="pron-ipa" lang="en-GB">${escapeHtml(item.ipa || '')}</span>
         <span class="pron-word-id">${escapeHtml(item.id)}</span>
         <div class="pron-card-btns">
           <button type="button" class="pron-mini-btn btn-norm" aria-label="Dengar ${escapeHtml(item.en)} kecepatan normal">🔊 Normal</button>
@@ -2448,8 +2642,8 @@
         </div>
       `;
 
-      card.querySelector('.btn-norm').addEventListener('click', () => speakEnglish(item.en, 0.92));
-      card.querySelector('.btn-slow').addEventListener('click', () => speakEnglish(item.en, 0.56));
+      card.querySelector('.btn-norm').addEventListener('click', () => speakEnglish(item.en, 0.9, preferredAccent));
+      card.querySelector('.btn-slow').addEventListener('click', () => speakEnglish(item.en, 0.56, preferredAccent));
 
       const micBtn = card.querySelector('.mic-btn');
       micBtn.addEventListener('click', () => {
@@ -2458,7 +2652,7 @@
           () => {
             micBtn.classList.add('listening');
             micBtn.textContent = '🔴 Dengar...';
-            showPronToast(`🎙️ Silakan ucapkan kata: "${item.en}"`, '');
+            showPronToast(`🎙️ Silakan ucapkan kata: "${item.en}" ${item.ipa || ''}`, '');
           },
           (res) => {
             micBtn.classList.remove('listening');
@@ -2485,15 +2679,18 @@
         );
       });
 
-      els.pronGrid.appendChild(card);
+      frag.appendChild(card);
     });
+    els.pronGrid.appendChild(frag);
 
     els.pronMoreWrap.hidden = filtered.length <= pronLimit;
   }
 
   function startPronQuiz() {
-    const all = Array.isArray(window.DAILY_VOCAB) ? window.DAILY_VOCAB : [];
-    pronQuizItems = shuffleArray(all).slice(0, 10);
+    const pool = Array.isArray(window.DAILY_VOCAB) && window.DAILY_VOCAB.length
+      ? window.DAILY_VOCAB
+      : (Array.isArray(window.BRITISH_DICT) ? window.BRITISH_DICT : []);
+    pronQuizItems = shuffleArray(pool).slice(0, 10);
     pronQuizIdx = 0;
     pronQuizScore = 0;
     renderPronQuizCard();
@@ -2505,6 +2702,7 @@
     els.pronQuizStep.textContent = `Kata ${pronQuizIdx + 1} / ${pronQuizItems.length}`;
     els.pronQuizHits.textContent = `Skor: ${pronQuizScore}`;
     els.pronQuizWord.textContent = item.en;
+    if (els.pronQuizIpa) els.pronQuizIpa.textContent = item.ipa || '';
     els.pronQuizMeaning.textContent = item.id;
     els.pronQuizFeedback.textContent = '';
     els.pronQuizFeedback.style.color = '#334155';
@@ -2523,17 +2721,6 @@
     if (isQuiz && pronQuizItems.length === 0) {
       startPronQuiz();
     }
-  }
-
-  function openPronunciationDialog() {
-    if (els.pronMicNotice) {
-      els.pronMicNotice.hidden = Boolean(SpeechRecClass);
-    }
-    updatePronScorePill();
-    renderPronAzBar();
-    renderPronList();
-    setPronMode('list');
-    els.pronDialog.showModal();
   }
 
   function escapeHtml(str) {
@@ -2709,16 +2896,32 @@
     });
 
     // Pronunciation Lab inline controls (Pulau Ucapan)
+    let pronSearchTimer = null;
     if (els.pronSearchInput) {
       els.pronSearchInput.addEventListener('input', () => {
-        pronLimit = 48;
-        renderPronList();
+        clearTimeout(pronSearchTimer);
+        pronSearchTimer = setTimeout(() => {
+          pronLimit = 40;
+          renderPronList();
+        }, 120);
       });
     }
     if (els.btnPronLoadMore) {
       els.btnPronLoadMore.addEventListener('click', () => {
-        pronLimit += 48;
+        pronLimit += 40;
         renderPronList();
+      });
+    }
+    if (els.btnAccentGb) {
+      els.btnAccentGb.addEventListener('click', () => {
+        preferredAccent = 'en-GB';
+        updateAccentButtons();
+      });
+    }
+    if (els.btnAccentUs) {
+      els.btnAccentUs.addEventListener('click', () => {
+        preferredAccent = 'en-US';
+        updateAccentButtons();
       });
     }
     if (els.btnPronModeList) {
@@ -2729,12 +2932,12 @@
     }
     if (els.btnPqNormal) {
       els.btnPqNormal.addEventListener('click', () => {
-        if (pronQuizItems[pronQuizIdx]) speakEnglish(pronQuizItems[pronQuizIdx].en, 0.92);
+        if (pronQuizItems[pronQuizIdx]) speakEnglish(pronQuizItems[pronQuizIdx].en, 0.9, preferredAccent);
       });
     }
     if (els.btnPqSlow) {
       els.btnPqSlow.addEventListener('click', () => {
-        if (pronQuizItems[pronQuizIdx]) speakEnglish(pronQuizItems[pronQuizIdx].en, 0.56);
+        if (pronQuizItems[pronQuizIdx]) speakEnglish(pronQuizItems[pronQuizIdx].en, 0.56, preferredAccent);
       });
     }
     if (els.btnPqSpeak) {
@@ -2792,7 +2995,30 @@
       els.btnPqRestart.addEventListener('click', startPronQuiz);
     }
 
+    // Kamus Modal controls (10k British Dictionary + Island Vocab)
     els.btnDictionary.addEventListener('click', openDictionary);
+    if (els.btnDictTabUk) {
+      els.btnDictTabUk.addEventListener('click', () => setDictTab('uk'));
+    }
+    if (els.btnDictTabIsland) {
+      els.btnDictTabIsland.addEventListener('click', () => setDictTab('island'));
+    }
+    let dictUkSearchTimer = null;
+    if (els.dictUkSearch) {
+      els.dictUkSearch.addEventListener('input', () => {
+        clearTimeout(dictUkSearchTimer);
+        dictUkSearchTimer = setTimeout(() => {
+          dictUkLimit = 40;
+          renderDictUkList();
+        }, 120);
+      });
+    }
+    if (els.btnDictUkMore) {
+      els.btnDictUkMore.addEventListener('click', () => {
+        dictUkLimit += 40;
+        renderDictUkList();
+      });
+    }
     els.dictFilter.addEventListener('change', () => {
       renderDictionaryCards(getActiveProfile(), els.dictFilter.value);
     });
