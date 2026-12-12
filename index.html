@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261212-9">
+  <link rel="stylesheet" href="styles.css?v=20261212-10">
 </head>
 <body>
   <a href="#main-content" class="skip-link visually-hidden">Langsung ke konten utama</a>
@@ -39,11 +39,6 @@
         <button type="button" class="icon-btn" id="btn-sound" aria-pressed="true" aria-label="Suara aktif">
           <span aria-hidden="true" id="sound-icon">🔊</span>
           <span class="btn-label">Suara</span>
-        </button>
-
-        <button type="button" class="icon-btn nav-desktop-only" id="btn-pronunciation">
-          <span aria-hidden="true">🎙️</span>
-          <span class="btn-label">Ucapkan</span>
         </button>
 
         <button type="button" class="icon-btn nav-desktop-only" id="btn-dictionary">
@@ -155,8 +150,62 @@
         </div>
 
         <ol class="post-grid" id="post-grid" role="list">
-          <!-- 3 Pos cards rendered by JS -->
+          <!-- Pos cards rendered by JS -->
         </ol>
+
+        <!-- PULAU UCAPAN (PRONUNCIATION LAB INLINE STAGE) -->
+        <div id="pron-inline-stage" class="pron-inline-stage" hidden>
+          <div class="pron-mode-bar">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-pron-mode-list" aria-pressed="true">📚 Daftar A–Z</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-pron-mode-quiz" aria-pressed="false">🎯 Tantangan 10 Kata Acak</button>
+            <span class="pron-score-pill" id="pron-score-pill">✅ Tepat: 0</span>
+          </div>
+
+          <div id="pron-mic-notice" class="qr-local-tip" hidden>
+            <strong>ℹ️ Info Mikrofon:</strong> Browser ini belum mendukung penilaian suara otomatis (Web Speech Recognition). Kamu tetap bisa berlatih mendengarkan <strong>🔊 Normal</strong> &amp; <strong>🐢 Pelan</strong>, atau buka di <strong>Chrome / Edge / Safari</strong> untuk tes mikrofon.
+          </div>
+
+          <div id="pron-list-view">
+            <div class="pron-search-row">
+              <label for="pron-search-input" class="visually-hidden">Cari kosakata bahasa Inggris atau Indonesia</label>
+              <input id="pron-search-input" type="search" class="name-input pron-search-input" placeholder="Cari kata (Inggris atau Indonesia)..." autocomplete="off">
+              <span class="dict-count" id="pron-count">0 kata</span>
+            </div>
+
+            <div class="pron-az-bar" id="pron-az-bar" role="group" aria-label="Filter huruf A sampai Z"></div>
+
+            <div class="pron-status-toast" id="pron-status-toast" role="status" aria-live="polite" hidden></div>
+
+            <div class="pron-grid" id="pron-grid"></div>
+            <div class="pron-more-wrap" id="pron-more-wrap" hidden>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-pron-load-more">Tampilkan Lebih Banyak Kata ⬇️</button>
+            </div>
+          </div>
+
+          <div id="pron-quiz-view" hidden>
+            <div class="pron-quiz-card">
+              <div class="pron-quiz-meta">
+                <span id="pron-quiz-step">Kata 1 / 10</span>
+                <span id="pron-quiz-hits">Skor: 0</span>
+              </div>
+              <div class="pron-quiz-word" id="pron-quiz-word" lang="en">apple</div>
+              <div class="pron-quiz-meaning" id="pron-quiz-meaning">apel</div>
+
+              <div class="pron-quiz-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-pq-normal">🔊 Normal</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-pq-slow">🐢 Pelan</button>
+                <button type="button" class="btn btn-primary" id="btn-pq-speak">🎙️ Ucapkan Sekarang</button>
+              </div>
+
+              <div class="pron-quiz-feedback" id="pron-quiz-feedback" role="status" aria-live="polite"></div>
+
+              <div class="pron-quiz-nav">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-pq-skip">Kata Berikutnya ➡️</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-pq-restart">🔄 Acak 10 Kata Baru</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
 
@@ -208,10 +257,6 @@
     <button type="button" class="mob-nav-btn" id="mob-btn-map">
       <span class="mob-nav-icon" aria-hidden="true">🏝️</span>
       <span class="mob-nav-text">Pulau</span>
-    </button>
-    <button type="button" class="mob-nav-btn" id="mob-btn-pron">
-      <span class="mob-nav-icon" aria-hidden="true">🎙️</span>
-      <span class="mob-nav-text">Ucap</span>
     </button>
     <button type="button" class="mob-nav-btn" id="mob-btn-dict">
       <span class="mob-nav-icon" aria-hidden="true">📖</span>
@@ -394,6 +439,7 @@
             <option value="5">✨ Langsung ke Kelas 5 — Pulau Bintang</option>
             <option value="6">👑 Langsung ke Kelas 6 — Pulau Mahkota</option>
             <option value="1-6">🏆 Langsung ke Pulau Juara (100 Soal Kelas 1–6)</option>
+            <option value="ucapan">🎙️ Langsung ke Pulau Ucapan (Pronunciation A–Z)</option>
           </select>
         </div>
 
@@ -428,77 +474,10 @@
     </div>
   </dialog>
 
-  <!-- 6. PRONUNCIATION LAB DIALOG (A-Z DAILY ENGLISH VOCABULARY) -->
-  <dialog id="pronunciation-dialog" class="modal-dialog modal-lg" closedby="any" aria-labelledby="pron-title">
-    <div class="modal-inner">
-      <div class="modal-header">
-        <h1 id="pron-title" class="modal-title">🎙️ Latihan Pronunciation (A–Z)</h1>
-        <form method="dialog">
-          <button type="submit" class="close-btn" aria-label="Tutup latihan pronunciation">✕</button>
-        </form>
-      </div>
-
-      <p class="modal-lead">Dengarkan pengucapan <strong>Normal (🔊)</strong> atau <strong>Pelan (🐢)</strong>, lalu tekan <strong>🎙️ Ucapkan</strong> untuk mengetes suaramu!</p>
-
-      <div class="pron-mode-bar">
-        <button type="button" class="btn btn-primary btn-sm" id="btn-pron-mode-list" aria-pressed="true">📚 Daftar A–Z</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-pron-mode-quiz" aria-pressed="false">🎯 Tantangan 10 Kata Acak</button>
-        <span class="pron-score-pill" id="pron-score-pill">✅ Tepat: 0</span>
-      </div>
-
-      <div id="pron-mic-notice" class="qr-local-tip" hidden>
-        <strong>ℹ️ Info Mikrofon:</strong> Browser ini belum mendukung penilaian suara otomatis (Web Speech Recognition). Kamu tetap bisa berlatih mendengarkan <strong>🔊 Normal</strong> &amp; <strong>🐢 Pelan</strong>, atau buka di <strong>Chrome / Edge / Safari</strong> untuk tes mikrofon.
-      </div>
-
-      <!-- MODE 1: A-Z DIRECTORY -->
-      <div id="pron-list-view">
-        <div class="pron-search-row">
-          <label for="pron-search-input" class="visually-hidden">Cari kosakata bahasa Inggris atau Indonesia</label>
-          <input id="pron-search-input" type="search" class="name-input pron-search-input" placeholder="Cari kata (Inggris atau Indonesia)..." autocomplete="off">
-          <span class="dict-count" id="pron-count">0 kata</span>
-        </div>
-
-        <div class="pron-az-bar" id="pron-az-bar" role="group" aria-label="Filter huruf A sampai Z"></div>
-
-        <div class="pron-status-toast" id="pron-status-toast" role="status" aria-live="polite" hidden></div>
-
-        <div class="pron-grid" id="pron-grid"></div>
-        <div class="pron-more-wrap" id="pron-more-wrap" hidden>
-          <button type="button" class="btn btn-secondary btn-sm" id="btn-pron-load-more">Tampilkan Lebih Banyak Kata ⬇️</button>
-        </div>
-      </div>
-
-      <!-- MODE 2: RANDOM 10-WORD SPEAKING CHALLENGE -->
-      <div id="pron-quiz-view" hidden>
-        <div class="pron-quiz-card">
-          <div class="pron-quiz-meta">
-            <span id="pron-quiz-step">Kata 1 / 10</span>
-            <span id="pron-quiz-hits">Skor: 0</span>
-          </div>
-          <div class="pron-quiz-word" id="pron-quiz-word" lang="en">apple</div>
-          <div class="pron-quiz-meaning" id="pron-quiz-meaning">apel</div>
-
-          <div class="pron-quiz-actions">
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-pq-normal">🔊 Normal</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-pq-slow">🐢 Pelan</button>
-            <button type="button" class="btn btn-primary" id="btn-pq-speak">🎙️ Ucapkan Sekarang</button>
-          </div>
-
-          <div class="pron-quiz-feedback" id="pron-quiz-feedback" role="status" aria-live="polite"></div>
-
-          <div class="pron-quiz-nav">
-            <button type="button" class="btn btn-ghost btn-sm" id="btn-pq-skip">Kata Berikutnya ➡️</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-pq-restart">🔄 Acak 10 Kata Baru</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </dialog>
-
-  <script src="jspdf.umd.min.js?v=20261212-9"></script>
-  <script src="qrcode.min.js?v=20261212-9"></script>
-  <script src="vocab-pronunciation.js?v=20261212-9"></script>
-  <script src="data.js?v=20261212-9"></script>
-  <script src="app.js?v=20261212-9"></script>
+  <script src="jspdf.umd.min.js?v=20261212-10"></script>
+  <script src="qrcode.min.js?v=20261212-10"></script>
+  <script src="vocab-pronunciation.js?v=20261212-10"></script>
+  <script src="data.js?v=20261212-10"></script>
+  <script src="app.js?v=20261212-10"></script>
 </body>
 </html>

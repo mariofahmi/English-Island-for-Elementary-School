@@ -25,7 +25,6 @@
     globalStarsMax: document.getElementById('global-stars-max'),
     btnSound: document.getElementById('btn-sound'),
     soundIcon: document.getElementById('sound-icon'),
-    btnPronunciation: document.getElementById('btn-pronunciation'),
     btnDictionary: document.getElementById('btn-dictionary'),
     btnPassport: document.getElementById('btn-passport'),
     btnReport: document.getElementById('btn-report'),
@@ -43,7 +42,6 @@
     btnMobileEditProfile: document.getElementById('btn-mobile-edit-profile'),
 
     mobBtnMap: document.getElementById('mob-btn-map'),
-    mobBtnPron: document.getElementById('mob-btn-pron'),
     mobBtnDict: document.getElementById('mob-btn-dict'),
     mobBtnPassport: document.getElementById('mob-btn-passport'),
     mobBtnReport: document.getElementById('mob-btn-report'),
@@ -65,6 +63,7 @@
     difficultyPicker: document.getElementById('difficulty-picker'),
     difficultyHint: document.getElementById('difficulty-hint'),
     postGrid: document.getElementById('post-grid'),
+    pronInlineStage: document.getElementById('pron-inline-stage'),
 
     gameView: document.getElementById('game-view'),
     btnExitGame: document.getElementById('btn-exit-game'),
@@ -124,7 +123,6 @@
     btnDownloadQr: document.getElementById('btn-download-qr'),
     btnPrintQr: document.getElementById('btn-print-qr'),
 
-    pronDialog: document.getElementById('pronunciation-dialog'),
     btnPronModeList: document.getElementById('btn-pron-mode-list'),
     btnPronModeQuiz: document.getElementById('btn-pron-mode-quiz'),
     pronScorePill: document.getElementById('pron-score-pill'),
@@ -451,6 +449,30 @@
       li.appendChild(btn);
       els.islandTabs.appendChild(li);
     });
+
+    // Special Tab: Pulau Ucapan (Pronunciation Lab A-Z)
+    const pronLi = document.createElement('li');
+    const pronBtn = document.createElement('button');
+    pronBtn.type = 'button';
+    pronBtn.className = 'island-tab-btn' + (activeIslandId === 'ucapan' ? ' active' : '');
+    pronBtn.style.setProperty('--tab-accent', '#2563eb');
+    pronBtn.style.setProperty('--tab-soft', '#dbeafe');
+    pronBtn.setAttribute('aria-current', activeIslandId === 'ucapan' ? 'page' : 'false');
+    const vocabCount = Array.isArray(window.DAILY_VOCAB) ? window.DAILY_VOCAB.length : 0;
+    pronBtn.innerHTML = `
+      <div class="tab-top">
+        <span class="tab-grade">Speaking A–Z</span>
+        <span class="tab-icon" aria-hidden="true">🎙️</span>
+      </div>
+      <span class="tab-name">Pulau Ucapan</span>
+      <span class="tab-stars">🗣️ ${vocabCount} Kata</span>
+    `;
+    pronBtn.addEventListener('click', () => {
+      activeIslandId = 'ucapan';
+      renderMap();
+    });
+    pronLi.appendChild(pronBtn);
+    els.islandTabs.appendChild(pronLi);
   }
 
   function formatStarsVisual(count) {
@@ -460,6 +482,40 @@
 
   function renderActiveIsland() {
     const profile = getActiveProfile();
+    const diffWrap = els.difficultyPicker ? els.difficultyPicker.closest('.difficulty-wrap') : null;
+
+    if (activeIslandId === 'ucapan') {
+      applyIslandTheme({
+        theme: {
+          accent: '#2563eb',
+          accentDark: '#1d4ed8',
+          bg: '#eff6ff',
+          soft: '#dbeafe',
+          border: '#bfdbfe'
+        }
+      });
+      document.title = '🎙️ Pulau Ucapan (Pronunciation A–Z) | English Island';
+      els.islandGradePill.textContent = 'Speaking A–Z · Semua Kelas';
+      els.islandModePill.textContent = 'Dengar Normal, Pelan & Tes Mikrofon';
+      els.islandTitle.textContent = '🎙️ Pulau Ucapan';
+      els.islandDesc.textContent =
+        'Latih pengucapan 1.200+ kosakata harian A–Z lengkap dengan suara normal (🔊), pelan (🐢), dan tes mikrofon (🎙️)!';
+      els.islandStars.textContent = `✅ ${pronMastered.size} Kata Tepat`;
+      if (diffWrap) diffWrap.hidden = true;
+      els.postGrid.hidden = true;
+      if (els.pronInlineStage) els.pronInlineStage.hidden = false;
+
+      if (els.pronMicNotice) els.pronMicNotice.hidden = Boolean(SpeechRecClass);
+      updatePronScorePill();
+      renderPronAzBar();
+      renderPronList();
+      return;
+    }
+
+    if (diffWrap) diffWrap.hidden = false;
+    els.postGrid.hidden = false;
+    if (els.pronInlineStage) els.pronInlineStage.hidden = true;
+
     const island = window.ISLANDS.find((i) => i.id === activeIslandId) || window.ISLANDS[0];
     applyIslandTheme(island);
 
@@ -2170,6 +2226,8 @@
 
     if (gradeVal === 'all') {
       els.qrPosterSub.textContent = 'SD Kelas 1–6 · Scan untuk Bermain';
+    } else if (gradeVal === 'ucapan') {
+      els.qrPosterSub.textContent = '🎙️ Pulau Ucapan — Latihan Pronunciation A–Z';
     } else {
       const isl = window.ISLANDS.find((i) => String(i.grade) === gradeVal);
       els.qrPosterSub.textContent = isl
@@ -2325,6 +2383,9 @@
   function updatePronScorePill() {
     if (els.pronScorePill) {
       els.pronScorePill.textContent = `✅ Tepat: ${pronMastered.size}`;
+    }
+    if (activeIslandId === 'ucapan' && els.islandStars) {
+      els.islandStars.textContent = `✅ ${pronMastered.size} Kata Tepat`;
     }
   }
 
@@ -2647,10 +2708,7 @@
       }
     });
 
-    // Top bar modal openers
-    if (els.btnPronunciation) {
-      els.btnPronunciation.addEventListener('click', openPronunciationDialog);
-    }
+    // Pronunciation Lab inline controls (Pulau Ucapan)
     if (els.pronSearchInput) {
       els.pronSearchInput.addEventListener('input', () => {
         pronLimit = 48;
@@ -2763,7 +2821,6 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     }
-    if (els.mobBtnPron) els.mobBtnPron.addEventListener('click', openPronunciationDialog);
     if (els.mobBtnDict) els.mobBtnDict.addEventListener('click', openDictionary);
     if (els.mobBtnPassport) els.mobBtnPassport.addEventListener('click', openPassport);
     if (els.mobBtnReport) els.mobBtnReport.addEventListener('click', openReport);
@@ -2826,8 +2883,12 @@
     try {
       const kelas = new URLSearchParams(window.location.search).get('kelas');
       if (kelas) {
-        const match = window.ISLANDS.find((i) => String(i.grade) === kelas);
-        if (match) activeIslandId = match.id;
+        if (kelas === 'ucapan') {
+          activeIslandId = 'ucapan';
+        } else {
+          const match = window.ISLANDS.find((i) => String(i.grade) === kelas);
+          if (match) activeIslandId = match.id;
+        }
       }
     } catch (_) {
       // ignore URL errors

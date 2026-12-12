@@ -1949,6 +1949,13 @@ dialog::backdrop {
   }
 }
 
+.pron-inline-stage {
+  background: var(--surface);
+  border: 2px solid var(--island-border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+}
+
 /* Pronunciation Lab Modal */
 .pron-mode-bar {
   display: flex;
@@ -2458,10 +2465,10 @@ dialog::backdrop {
     min-block-size: 48px;
   }
 
-  /* Fixed Bottom Navigation Bar (6 items) */
+  /* Fixed Bottom Navigation Bar (5 items) */
   .mobile-bottom-nav {
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     position: fixed;
     left: 0;
     right: 0;
@@ -2470,12 +2477,12 @@ dialog::backdrop {
     background: rgba(255, 255, 255, 0.97);
     backdrop-filter: blur(10px);
     border-top: 2px solid var(--border-subtle);
-    padding: 6px 2px calc(6px + env(safe-area-inset-bottom, 0px));
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
     box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
   }
 
   .mob-nav-text {
-    font-size: 0.65rem;
+    font-size: 0.7rem;
     font-weight: 800;
     color: var(--ink-muted);
   }
