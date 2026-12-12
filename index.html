@@ -4,11 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>🏝️ English Island Adventure — SD Kelas 1–6</title>
+  <meta name="theme-color" content="#f59e0b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="English Island">
+  <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="logo-mfs.png">
+  <link rel="apple-touch-icon" href="logo-mfs.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261212-7">
+  <link rel="stylesheet" href="styles.css?v=20261212-8">
 </head>
 <body>
   <a href="#main-content" class="skip-link visually-hidden">Langsung ke konten utama</a>
@@ -35,22 +41,22 @@
           <span class="btn-label">Suara</span>
         </button>
 
-        <button type="button" class="icon-btn" id="btn-dictionary">
+        <button type="button" class="icon-btn nav-desktop-only" id="btn-dictionary">
           <span aria-hidden="true">📖</span>
           <span class="btn-label">Kamus</span>
         </button>
 
-        <button type="button" class="icon-btn" id="btn-passport">
+        <button type="button" class="icon-btn nav-desktop-only" id="btn-passport">
           <span aria-hidden="true">🛂</span>
           <span class="btn-label">Paspor</span>
         </button>
 
-        <button type="button" class="icon-btn" id="btn-report">
+        <button type="button" class="icon-btn nav-desktop-only" id="btn-report">
           <span aria-hidden="true">📊</span>
           <span class="btn-label">Laporan</span>
         </button>
 
-        <button type="button" class="icon-btn" id="btn-qr">
+        <button type="button" class="icon-btn nav-desktop-only" id="btn-qr">
           <span aria-hidden="true">📱</span>
           <span class="btn-label">QR Akses</span>
         </button>
@@ -61,7 +67,19 @@
   <main id="main-content" class="container" tabindex="-1">
     <!-- PROFILE / WELCOME BAR -->
     <section class="profile-card" id="profile-section" aria-label="Profil Pemain">
-      <div class="profile-left">
+      <!-- Compact 1-row bar for mobile smartphones -->
+      <div class="mobile-profile-bar" id="mobile-profile-bar">
+        <div class="mobile-profile-info">
+          <span class="mobile-profile-avatar" id="mobile-avatar" aria-hidden="true">🧭</span>
+          <div>
+            <span class="mobile-profile-greeting">Penjelajah:</span>
+            <strong class="mobile-profile-name" id="mobile-player-name">Belum diisi</strong>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-mobile-edit-profile">✏️ Ubah</button>
+      </div>
+
+      <div class="profile-left desktop-profile-part">
         <button type="button" class="avatar-badge" id="btn-open-profile-edit" aria-label="Ubah profil dan avatar">
           <span id="current-avatar" aria-hidden="true">🧭</span>
         </button>
@@ -83,7 +101,7 @@
         </div>
       </div>
 
-      <div class="profile-right">
+      <div class="profile-right desktop-profile-part">
         <div class="avatar-picker" role="group" aria-label="Pilih Avatar">
           <!-- Rendered by JS -->
         </div>
@@ -179,6 +197,30 @@
       <p class="footer-sub">🏝️ English Island Adventure · Belajar Bahasa Inggris Seru untuk SD Kelas 1–6 (Kurikulum Merdeka Fase A–C)</p>
     </div>
   </footer>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR (visible <= 640px) -->
+  <nav class="mobile-bottom-nav" aria-label="Navigasi cepat mobile">
+    <button type="button" class="mob-nav-btn" id="mob-btn-map">
+      <span class="mob-nav-icon" aria-hidden="true">🏝️</span>
+      <span class="mob-nav-text">Pulau</span>
+    </button>
+    <button type="button" class="mob-nav-btn" id="mob-btn-dict">
+      <span class="mob-nav-icon" aria-hidden="true">📖</span>
+      <span class="mob-nav-text">Kamus</span>
+    </button>
+    <button type="button" class="mob-nav-btn" id="mob-btn-passport">
+      <span class="mob-nav-icon" aria-hidden="true">🛂</span>
+      <span class="mob-nav-text">Paspor</span>
+    </button>
+    <button type="button" class="mob-nav-btn" id="mob-btn-report">
+      <span class="mob-nav-icon" aria-hidden="true">📊</span>
+      <span class="mob-nav-text">Laporan</span>
+    </button>
+    <button type="button" class="mob-nav-btn" id="mob-btn-qr">
+      <span class="mob-nav-icon" aria-hidden="true">📱</span>
+      <span class="mob-nav-text">QR</span>
+    </button>
+  </nav>
 
   <!-- CONFETTI LAYER -->
   <div id="confetti-container" class="confetti-container" aria-hidden="true"></div>
@@ -377,9 +419,9 @@
     </div>
   </dialog>
 
-  <script src="jspdf.umd.min.js?v=20261212-7"></script>
-  <script src="qrcode.min.js?v=20261212-7"></script>
-  <script src="data.js?v=20261212-7"></script>
-  <script src="app.js?v=20261212-7"></script>
+  <script src="jspdf.umd.min.js?v=20261212-8"></script>
+  <script src="qrcode.min.js?v=20261212-8"></script>
+  <script src="data.js?v=20261212-8"></script>
+  <script src="app.js?v=20261212-8"></script>
 </body>
 </html>

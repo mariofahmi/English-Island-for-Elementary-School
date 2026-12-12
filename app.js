@@ -37,6 +37,15 @@
     avatarPicker: document.querySelector('.avatar-picker'),
     profileSwitcherWrap: document.getElementById('profile-switcher-wrap'),
     profileSelect: document.getElementById('profile-select'),
+    mobileAvatar: document.getElementById('mobile-avatar'),
+    mobilePlayerName: document.getElementById('mobile-player-name'),
+    btnMobileEditProfile: document.getElementById('btn-mobile-edit-profile'),
+
+    mobBtnMap: document.getElementById('mob-btn-map'),
+    mobBtnDict: document.getElementById('mob-btn-dict'),
+    mobBtnPassport: document.getElementById('mob-btn-passport'),
+    mobBtnReport: document.getElementById('mob-btn-report'),
+    mobBtnQr: document.getElementById('mob-btn-qr'),
 
     nameGateDialog: document.getElementById('name-gate-dialog'),
     nameGateForm: document.getElementById('name-gate-form'),
@@ -334,6 +343,11 @@
     els.nameInput.value = sessionNameConfirmed && profile.name !== 'Penjelajah' ? profile.name : '';
     els.globalStars.textContent = sessionNameConfirmed ? getTotalStars(profile) : 0;
     if (els.globalStarsMax) els.globalStarsMax.textContent = `/ ${getMaxTotalStars()}`;
+    if (els.mobileAvatar) els.mobileAvatar.textContent = profile.avatar;
+    if (els.mobilePlayerName) {
+      els.mobilePlayerName.textContent =
+        sessionNameConfirmed && profile.name !== 'Penjelajah' ? profile.name : 'Tulis namamu...';
+    }
 
     // Avatar picker buttons
     els.avatarPicker.innerHTML = '';
@@ -2390,6 +2404,28 @@
       els.btnDownloadReportPdf.addEventListener('click', downloadFullReportPdf);
     }
     els.btnQr.addEventListener('click', openQrDialog);
+
+    // Mobile compact profile & bottom navigation bar
+    if (els.btnMobileEditProfile) {
+      els.btnMobileEditProfile.addEventListener('click', () => {
+        openNameGate('');
+        if (sessionNameConfirmed) {
+          els.gateNameInput.value = getActiveProfile().name;
+        }
+      });
+    }
+    if (els.mobBtnMap) {
+      els.mobBtnMap.addEventListener('click', () => {
+        stopTimer();
+        session = null;
+        renderMap();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+    if (els.mobBtnDict) els.mobBtnDict.addEventListener('click', openDictionary);
+    if (els.mobBtnPassport) els.mobBtnPassport.addEventListener('click', openPassport);
+    if (els.mobBtnReport) els.mobBtnReport.addEventListener('click', openReport);
+    if (els.mobBtnQr) els.mobBtnQr.addEventListener('click', openQrDialog);
 
     els.qrGradeSelect.addEventListener('change', () => {
       els.qrUrlInput.value = buildTargetUrl(els.qrUrlInput.value || getBaseGameUrl(), els.qrGradeSelect.value);
