@@ -102,6 +102,9 @@
     dictionaryDialog: document.getElementById('dictionary-dialog'),
     btnDictTabUk: document.getElementById('btn-dict-tab-uk'),
     btnDictTabIsland: document.getElementById('btn-dict-tab-island'),
+    btnDictAccentGb: document.getElementById('btn-dict-accent-gb'),
+    btnDictAccentUs: document.getElementById('btn-dict-accent-us'),
+    dictVoiceInfo: document.getElementById('dict-voice-info'),
     dictUkView: document.getElementById('dict-uk-view'),
     dictIslandView: document.getElementById('dict-island-view'),
     dictUkSearch: document.getElementById('dict-uk-search'),
@@ -140,6 +143,7 @@
     btnPronModeQuiz: document.getElementById('btn-pron-mode-quiz'),
     btnAccentGb: document.getElementById('btn-accent-gb'),
     btnAccentUs: document.getElementById('btn-accent-us'),
+    pronVoiceInfo: document.getElementById('pron-voice-info'),
     pronScorePill: document.getElementById('pron-score-pill'),
     pronMicNotice: document.getElementById('pron-mic-notice'),
     pronListView: document.getElementById('pron-list-view'),
@@ -309,6 +313,7 @@
     if (!('speechSynthesis' in window) || typeof window.speechSynthesis.getVoices !== 'function') return;
     try {
       cachedVoices = window.speechSynthesis.getVoices() || [];
+      updateVoiceStatusUI();
     } catch (_) {
       cachedVoices = [];
     }
@@ -336,6 +341,41 @@
     }
     const prefix = target.split('-')[0];
     return cachedVoices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix)) || null;
+  }
+
+  function updateVoiceStatusUI() {
+    const targets = [els.pronVoiceInfo, els.dictVoiceInfo].filter(Boolean);
+    if (!targets.length) return;
+    if (!('speechSynthesis' in window)) {
+      targets.forEach((el) => {
+        el.className = 'voice-status-bar is-fallback';
+        el.textContent = 'ℹ️ Browser ini belum mendukung pemutar suara (Speech Synthesis).';
+      });
+      return;
+    }
+    const voice = pickVoice(preferredAccent);
+    const wanted = preferredAccent.toLowerCase();
+    const voiceLang = voice && voice.lang ? voice.lang.toLowerCase().replace('_', '-') : '';
+    const isExactMatch = voice && voiceLang === wanted;
+
+    targets.forEach((el) => {
+      if (isExactMatch) {
+        el.className = 'voice-status-bar';
+        el.textContent = `🔊 Suara aktif: ${voice.name} (${voice.lang})`;
+      } else if (voice) {
+        el.className = 'voice-status-bar is-fallback';
+        el.textContent =
+          preferredAccent === 'en-GB'
+            ? `ℹ️ Suara en-GB belum terpasang di perangkat ini — memakai suara Inggris bawaan perangkat (${voice.name}, ${voice.lang})`
+            : `ℹ️ Suara en-US belum terpasang — memakai ${voice.name} (${voice.lang})`;
+      } else {
+        el.className = 'voice-status-bar is-fallback';
+        el.textContent =
+          preferredAccent === 'en-GB'
+            ? 'ℹ️ Suara en-GB belum terpasang di perangkat ini — memakai suara Inggris bawaan perangkat'
+            : 'ℹ️ Memakai suara bahasa Inggris bawaan perangkat';
+      }
+    });
   }
 
   function speakEnglish(text, rate = 0.88, langCode = preferredAccent) {
@@ -1678,14 +1718,14 @@
         <span class="pron-ipa" lang="en-GB">${escapeHtml(item.ipa || '')}</span>
         <span class="pron-word-id">${escapeHtml(item.id)}</span>
         <div class="pron-card-btns">
-          <button type="button" class="pron-mini-btn btn-norm" aria-label="Dengar ${escapeHtml(item.en)} British normal">🔊 UK</button>
+          <button type="button" class="pron-mini-btn btn-norm" aria-label="Dengar ${escapeHtml(item.en)} normal">🔊 Dengar</button>
           <button type="button" class="pron-mini-btn btn-slow" aria-label="Dengar ${escapeHtml(item.en)} pelan">🐢 Pelan</button>
           <button type="button" class="pron-mini-btn mic-btn" aria-label="Ucapkan ${escapeHtml(item.en)}">🎙️ Ucap</button>
         </div>
       `;
 
-      card.querySelector('.btn-norm').addEventListener('click', () => speakEnglish(item.en, 0.9, 'en-GB'));
-      card.querySelector('.btn-slow').addEventListener('click', () => speakEnglish(item.en, 0.56, 'en-GB'));
+      card.querySelector('.btn-norm').addEventListener('click', () => speakEnglish(item.en, 0.9, preferredAccent));
+      card.querySelector('.btn-slow').addEventListener('click', () => speakEnglish(item.en, 0.56, preferredAccent));
 
       const micBtn = card.querySelector('.mic-btn');
       micBtn.addEventListener('click', () => {
@@ -1739,6 +1779,7 @@
       });
     }
 
+    updateAccentButtons();
     renderDictUkAz();
     renderDictUkList();
     renderDictionaryCards(profile, els.dictFilter.value);
@@ -2506,6 +2547,9 @@
     const isGb = preferredAccent === 'en-GB';
     if (els.btnAccentGb) els.btnAccentGb.setAttribute('aria-pressed', String(isGb));
     if (els.btnAccentUs) els.btnAccentUs.setAttribute('aria-pressed', String(!isGb));
+    if (els.btnDictAccentGb) els.btnDictAccentGb.setAttribute('aria-pressed', String(isGb));
+    if (els.btnDictAccentUs) els.btnDictAccentUs.setAttribute('aria-pressed', String(!isGb));
+    updateVoiceStatusUI();
   }
 
   function normalizeSpoken(str) {
@@ -2513,6 +2557,74 @@
       .toLowerCase()
       .replace(/[^a-z0-9\s-]/g, '')
       .trim();
+  }
+
+  // Bidirectional UK<->US spellings & common English homophones for fair microphone grading
+  const SPEECH_EQUIVALENTS = [
+    ['colour', 'color'], ['colours', 'colors'], ['colourful', 'colorful'],
+    ['centre', 'center'], ['centres', 'centers'],
+    ['favourite', 'favorite'], ['favourites', 'favorites'],
+    ['theatre', 'theater'], ['theatres', 'theaters'],
+    ['neighbour', 'neighbor'], ['neighbours', 'neighbors'], ['neighbourhood', 'neighborhood'],
+    ['organise', 'organize'], ['organised', 'organized'], ['organisation', 'organization'],
+    ['recognise', 'recognize'], ['recognised', 'recognized'],
+    ['realise', 'realize'], ['realised', 'realized'],
+    ['apologise', 'apologize'], ['apologised', 'apologized'],
+    ['analyse', 'analyze'], ['analysed', 'analyzed'],
+    ['metre', 'meter'], ['kilometre', 'kilometer'], ['centimetre', 'centimeter'], ['litre', 'liter'],
+    ['grey', 'gray'], ['tyre', 'tire'], ['programme', 'program'],
+    ['catalogue', 'catalog'], ['dialogue', 'dialog'],
+    ['travelling', 'traveling'], ['traveller', 'traveler'], ['cancelled', 'canceled'],
+    ['defence', 'defense'], ['offence', 'offense'], ['licence', 'license'], ['practise', 'practice'],
+    ['cheque', 'check'], ['jewellery', 'jewelry'], ['pyjamas', 'pajamas'],
+    ['aluminium', 'aluminum'], ['aeroplane', 'airplane'],
+    ['cosy', 'cozy'], ['doughnut', 'donut'], ['moustache', 'mustache'], ['plough', 'plow'],
+    ['humour', 'humor'], ['flavour', 'flavor'], ['behaviour', 'behavior'], ['honour', 'honor'],
+    ['harbour', 'harbor'], ['labour', 'labor'], ['rumour', 'rumor'], ['saviour', 'savior'],
+    ['skilful', 'skillful'], ['fulfil', 'fulfill'], ['enrol', 'enroll'],
+    ['marvellous', 'marvelous'], ['woollen', 'woolen'],
+    // Common English homophones
+    ['sea', 'see'], ['sun', 'son'], ['write', 'right'], ['two', 'to', 'too'],
+    ['one', 'won'], ['four', 'for'], ['eight', 'ate'], ['flower', 'flour'],
+    ['hour', 'our'], ['here', 'hear'], ['know', 'no'], ['new', 'knew'],
+    ['read', 'red'], ['buy', 'by', 'bye'], ['pair', 'pear'], ['piece', 'peace'],
+    ['meet', 'meat'], ['week', 'weak'], ['night', 'knight'], ['blue', 'blew'],
+    ['break', 'brake'], ['mail', 'male'], ['tail', 'tale'], ['wait', 'weight'],
+    ['wear', 'where'], ['wood', 'would'], ['eye', 'i'], ['be', 'bee'],
+    ['ant', 'aunt'], ['bare', 'bear'], ['deer', 'dear'], ['hair', 'hare'],
+    ['hole', 'whole'], ['made', 'maid'], ['plain', 'plane'], ['rain', 'reign'],
+    ['road', 'rode'], ['sail', 'sale'], ['steal', 'steel'], ['sum', 'some'],
+    ['their', 'there'], ['threw', 'through'], ['way', 'weigh'], ['weather', 'whether'],
+    ['hi', 'high'], ['die', 'dye'], ['cent', 'scent', 'sent'], ['cell', 'sell']
+  ];
+
+  const SPEECH_EQUIV_MAP = new Map();
+  SPEECH_EQUIVALENTS.forEach((group) => {
+    const existing = new Set();
+    group.forEach((w) => {
+      existing.add(w);
+      if (SPEECH_EQUIV_MAP.has(w)) {
+        SPEECH_EQUIV_MAP.get(w).forEach((x) => existing.add(x));
+      }
+    });
+    existing.forEach((w) => SPEECH_EQUIV_MAP.set(w, existing));
+  });
+
+  function getAcceptedSpeechForms(targetWord) {
+    const norm = normalizeSpoken(targetWord);
+    const accepted = new Set([norm]);
+    if (norm.includes('-')) accepted.add(norm.replace(/-/g, ' '));
+    const eq = SPEECH_EQUIV_MAP.get(norm);
+    if (eq) eq.forEach((w) => accepted.add(w));
+    return accepted;
+  }
+
+  function matchesSpeechTranscript(targetWord, transcripts) {
+    const accepted = getAcceptedSpeechForms(targetWord);
+    return transcripts.some((t) => {
+      if (accepted.has(t)) return true;
+      return t.split(/\s+/).some((tok) => accepted.has(tok));
+    });
   }
 
   function startSpeechCheck(targetWord, onListening, onDone) {
@@ -2543,13 +2655,10 @@
 
       rec.onstart = () => onListening();
       rec.onresult = (event) => {
-        const target = normalizeSpoken(targetWord);
         const results = event.results && event.results[0] ? Array.from(event.results[0]) : [];
         const transcripts = results.map((r) => normalizeSpoken(r.transcript)).filter(Boolean);
         const primaryHeard = transcripts[0] || '';
-        const isMatch = transcripts.some(
-          (t) => t === target || t.split(/\s+/).includes(target)
-        );
+        const isMatch = matchesSpeechTranscript(targetWord, transcripts);
         finish({ supported: true, ok: isMatch, heard: primaryHeard });
       };
       rec.onerror = (event) => {
@@ -3002,6 +3111,18 @@
     }
     if (els.btnDictTabIsland) {
       els.btnDictTabIsland.addEventListener('click', () => setDictTab('island'));
+    }
+    if (els.btnDictAccentGb) {
+      els.btnDictAccentGb.addEventListener('click', () => {
+        preferredAccent = 'en-GB';
+        updateAccentButtons();
+      });
+    }
+    if (els.btnDictAccentUs) {
+      els.btnDictAccentUs.addEventListener('click', () => {
+        preferredAccent = 'en-US';
+        updateAccentButtons();
+      });
     }
     let dictUkSearchTimer = null;
     if (els.dictUkSearch) {

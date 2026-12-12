@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261212-11">
+  <link rel="stylesheet" href="styles.css?v=20261212-12">
 </head>
 <body>
   <a href="#main-content" class="skip-link visually-hidden">Langsung ke konten utama</a>
@@ -164,6 +164,8 @@
             </div>
             <span class="pron-score-pill" id="pron-score-pill">✅ Tepat: 0</span>
           </div>
+
+          <p class="voice-status-bar" id="pron-voice-info" aria-live="polite"></p>
 
           <div id="pron-mic-notice" class="qr-local-tip" hidden>
             <strong>ℹ️ Info Mikrofon:</strong> Browser ini belum mendukung penilaian suara otomatis (Web Speech Recognition). Kamu tetap bisa berlatih mendengarkan <strong>🔊 Normal</strong> &amp; <strong>🐢 Pelan</strong>, atau buka di <strong>Chrome / Edge / Safari</strong> untuk tes mikrofon.
@@ -375,7 +377,13 @@
       <div class="dict-tab-bar" role="group" aria-label="Pilih sumber kamus">
         <button type="button" class="btn btn-primary btn-sm" id="btn-dict-tab-uk" aria-pressed="true">🇬🇧 Kamus British 10.000 Kata</button>
         <button type="button" class="btn btn-secondary btn-sm" id="btn-dict-tab-island" aria-pressed="false">🏝️ Kosakata Pulau SD</button>
+        <div class="accent-toggle-group" role="group" aria-label="Pilih aksen suara kamus">
+          <button type="button" class="accent-btn" id="btn-dict-accent-gb" aria-pressed="true">🇬🇧 British</button>
+          <button type="button" class="accent-btn" id="btn-dict-accent-us" aria-pressed="false">🇺🇸 US</button>
+        </div>
       </div>
+
+      <p class="voice-status-bar" id="dict-voice-info" aria-live="polite"></p>
 
       <div id="dict-uk-view">
         <div class="pron-search-row">
@@ -503,10 +511,10 @@
     </div>
   </dialog>
 
-  <script src="jspdf.umd.min.js?v=20261212-11"></script>
-  <script src="qrcode.min.js?v=20261212-11"></script>
-  <script src="british-dict-10k.js?v=20261212-11"></script>
-  <script src="data.js?v=20261212-11"></script>
-  <script src="app.js?v=20261212-11"></script>
+  <script src="jspdf.umd.min.js?v=20261212-12"></script>
+  <script src="qrcode.min.js?v=20261212-12"></script>
+  <script src="british-dict-10k.js?v=20261212-12"></script>
+  <script src="data.js?v=20261212-12"></script>
+  <script src="app.js?v=20261212-12"></script>
 </body>
 </html>

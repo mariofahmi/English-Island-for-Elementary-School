@@ -2019,6 +2019,23 @@ dialog::backdrop {
   margin-bottom: 8px;
 }
 
+.voice-status-bar {
+  margin: 0 0 12px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: #f1f5f9;
+  border: 1.5px solid var(--border-subtle);
+  color: #334155;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.voice-status-bar.is-fallback {
+  background: #fef3c7;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
 .pron-score-pill {
   margin-left: auto;
   padding: 5px 12px;
